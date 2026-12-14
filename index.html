@@ -101,6 +101,11 @@ body.locked .main>.view,body.locked #nav,body.locked #tabbar,body.locked #fab,bo
 .cm:hover .cdel,.cm .cdel:focus-visible{opacity:.8}
 .cm .cdel:hover{background:var(--soft);opacity:1}
 @media(pointer:coarse){.cm .cdel{opacity:.4}}
+.cev{display:grid;grid-template-columns:30px minmax(0,1fr) auto;column-gap:10px;align-items:center;margin:8px 0;font-size:13px;line-height:1.4;color:var(--mute)}
+.cev>.av{justify-self:center}
+.cev b{font-weight:700;color:light-dark(var(--c),color-mix(in srgb,var(--c) 55%,#fff))}
+.cev em{font-style:normal;font-weight:600;color:var(--ink)}
+.cev time{font-size:11.5px;align-self:start;padding-top:1px}
 .cempty{height:100%;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;line-height:1.5;padding:20px}
 .cform{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line)}
 .cform textarea{flex:1;min-width:0;resize:none;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;line-height:1.35;height:44px;max-height:132px;background:var(--soft);color:var(--ink)}
@@ -983,6 +988,24 @@ function msgs(){return Object.entries(S.chat||{}).filter(([,m])=>m&&typeof m.t==
 const linkify=t=>{let h='',i=0;for(const m of t.matchAll(/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g)){const u=m[0],v=u.replace(/^https?:\/\/(www\.)?/,'');h+=esc(t.slice(i,m.index))+`<a href="${esc(u)}" target="_blank" rel="noopener" title="${esc(u)}">${esc(v.length>34?v.slice(0,32)+'…':v)}</a>`;i=m.index+u.length}return h+esc(t.slice(i))};
 const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 function dayL(d){const t=sod(new Date()).getTime(),k=sod(d).getTime();return k===t?'Hoje':k===t-864e5?'Ontem':WD[d.getDay()]+', '+dm(d)}
+// Avisos automáticos: {ev,r,by,at,d}. Só aparecem enquanto a coisa que anunciam ainda existe,
+// então desfazer ou apagar some com o aviso sem precisar de outra escrita.
+function evt(ev,r,d){if(!me)return;const at=Date.now(),id='e-'+at.toString(36)+'-'+me+'-'+Math.random().toString(36).slice(2,6),o={ev,r,by:me,at};if(d)o.d=d;S.chat[id]=o;
+ if(mode==='local'){saveLocal();render();return}render();chain('chat/'+id,()=>sbw('chat',id,o)).catch(()=>{delete S.chat[id];render()})}
+const MEAL={};DAYS.forEach(d=>d.m.forEach(m=>{MEAL[m.id]={k:m.k,dt:d.dt}}));
+const mealL=id=>MEAL[id]?`${MEAL[id].k.toLowerCase()} de ${dm(MEAL[id].dt)}`:'refeição';
+// pre + itens + pos; it() devolve o texto do item ou null se o aviso não vale mais.
+const EVT={
+ music:{pre:'adicionou ',pos:' na Trilha',it:e=>{const o=S.music[e.r];return o?o.t:null}},
+ song:{pre:'sugeriu ',pos:' pra playlist',it:e=>{const o=S.song[e.r];return o?`“${o.t}”`:null}},
+ menu:{pre:'mudou o cardápio: ',pos:'',it:e=>{const o=S.menu[e.r],d=e.d||{};if(!o||o.at!==d.at||o.k!==d.k)return null;const x=(MO[e.r]||[]).find(y=>y.k===d.k);return x?`${mealL(e.r)} vai ser ${x.t}`:null}},
+ cook:{pre:'entrou na cozinha: ',pos:'',it:e=>{const o=S.cook[e.r];return o?mealL(o.m):null}},
+ bring:{pre:'vai levar ',pos:'',it:e=>{const o=S.bring[e.r];return o?o.t:null}},
+ groc:{pre:'pôs ',pos:' na lista do Mercado',it:e=>{const o=S.groc[e.r];return o&&!o.hid&&o.t?o.t:null}},
+ exp:{pre:'lançou ',pos:' em Contas',it:e=>{const o=S.exp[e.r];return o&&o.k!=='a'?`${o.d} (${fm0(o.v)})`:null}},
+ foto:{pre:'trocou a foto do perfil',pos:'',it:e=>{const o=S.info['av-'+e.by];return o&&e.d&&o.at===e.d.at?'':null}}};
+function evs(){return Object.entries(S.chat||{}).filter(([,e])=>e&&EVT[e.ev]&&PM[e.by]&&typeof e.at==='number'&&typeof e.r==='string').map(([id,e])=>{let x=null;try{x=EVT[e.ev].it(e)}catch(_){}return x===null?null:{id,ev:e.ev,by:e.by,at:e.at,x}}).filter(Boolean)}
+function andL(a){const u=[...new Set(a)].filter(Boolean),n=u.length;if(!n)return '';const h=u.slice(0,4).map(t=>`<em>${esc(t)}</em>`);if(n>4)return h.join(', ')+` e mais ${n-4}`;return n===1?h[0]:h.slice(0,-1).join(', ')+' e '+h[n-1]}
 function rChat(){const L=msgs(),last=L[L.length-1];
  if(chatOn&&last&&last.at>cSeen){cSeen=last.at;try{localStorage.setItem('maluzers.chatseen',cSeen)}catch(e){}}
  const un=me?L.filter(m=>m.by!==me&&m.at>cSeen).length:0,lab='Chat do grupo'+(un?`, ${un} ${un>1?'mensagens novas':'mensagem nova'}`:'');
@@ -992,8 +1015,11 @@ function rChat(){const L=msgs(),last=L[L.length-1];
  if(!chatOn)return;
  $('#cavs').innerHTML=P.map(p=>av(p.id,'sm')).join('');
  let h='',pd=0,pb=null,pt=0;
- for(const m of L){const d=new Date(m.at),dk=sod(d).getTime();
+ const A=[...L.map(m=>({...m,k:'m'})),...evs().map(e=>({...e,k:'e'}))].sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1));
+ const R=[];for(const x of A){const y=R[R.length-1];if(x.k==='e'&&y&&y.k==='e'&&y.by===x.by&&y.ev===x.ev&&x.at-y.at<6e5&&sod(new Date(x.at)).getTime()===sod(new Date(y.at)).getTime()){y.xs.push(x.x);y.at=x.at}else R.push(x.k==='e'?{...x,xs:[x.x]}:x)}
+ for(const m of R){const d=new Date(m.at),dk=sod(d).getTime();
   if(dk!==pd){h+=`<div class="cday">${dayL(d)}</div>`;pd=dk;pb=null}
+  if(m.k==='e'){const E=EVT[m.ev],p=PM[m.by];h+=`<div class="cev" style="--c:${p.c}">${av(m.by,'sm')}<span><b>${esc(p.n)}</b> ${E.pre}${andL(m.xs)}${E.pos}</span><time datetime="${d.toISOString()}">${hm(d)}</time></div>`;pb=null;continue}
   const g=m.by!==pb||m.at-pt>6e5;pb=m.by;pt=m.at;const p=PM[m.by],can=me&&(m.by===me||me==='gabe');
   h+=`<div class="cm${g?' g1':''}" style="--c:${p.c}">${g?av(m.by)+`<div class="who">${esc(p.n)}<time datetime="${d.toISOString()}">${hm(d)}</time></div>`:''}<p${g?'':` title="${hm(d)}"`}>${linkify(m.t)}</p>${can?`<button class="cdel" type="button" data-act="cdel" data-id="${esc(m.id)}" aria-label="Apagar mensagem de ${esc(p.n)}" title="Apagar">×</button>`:''}</div>`}
  if(!h)h='<div class="cempty"><p>Nenhuma mensagem ainda.<br>Deixa o primeiro recado pra galera.</p></div>';
@@ -1150,7 +1176,7 @@ function rBring(){const it=bitems();
  $('#bgrid').innerHTML=P.map(p=>{const m=it.filter(x=>x.who===p.id);return `<article class="p bcol c3${p.id===me?' me':''}"><div class="ph">${av(p.id)}<h2>${esc(p.n)}</h2><small>${m.length?plural(m.length,'item','itens'):''}</small></div>${m.length?`<ul class="list">${m.map(x=>`<li><span class="grow">${esc(x.t)}</span>${x.who===me?`<button class="x" data-act="bdel" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Ainda nada por aqui.</p>'}</article>`}).join('');
  $('#n-bring').textContent=it.length||'';
 }
-function addBring(t){if(!ok())return;const id=rid();put('bring',id,{t:t.slice(0,80),who:me,at:Date.now()}).then(r=>{if(r)toast(`Anotado: você leva ${t}.`,()=>del('bring',id))})}
+function addBring(t){if(!ok())return;const id=rid();put('bring',id,{t:t.slice(0,80),who:me,at:Date.now()}).then(r=>{if(r)evt('bring',id);if(r)toast(`Anotado: você leva ${t}.`,()=>del('bring',id))})}
 
 const CHV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function rMeals(){
@@ -1204,7 +1230,7 @@ async function crOpen(file){const url=URL.createObjectURL(file);let img;
 function crClose(){$('#crop').hidden=true;$('#pk').classList.remove('under');$('#cimg').removeAttribute('src');if(CR.url)URL.revokeObjectURL(CR.url);CR.url='';CR.img=null;$('#cst').classList.remove('drag');const r=CR.ret;CR.ret=null;if(r&&r.isConnected&&r.focus)r.focus()}
 async function crSave(){if(!CR.img||!me)return;let img;try{const s=crSc();img=encPhoto(CR.img,-CR.ox/s,-CR.oy/s,CR.S/s)}catch(e){toast('Não deu pra usar essa imagem. Tenta outra.');return}
  crClose();const k='av-'+me,prev=S.info[k];
- if(await put('info',k,{img,at:Date.now(),by:me})){if(!$('#pk').hidden&&PK.step==='photo'){$('#pk').hidden=true;PK.step='list'}}
+ const pat=Date.now();if(await put('info',k,{img,at:pat,by:me})){evt('foto',k,{at:pat});if(!$('#pk').hidden&&PK.step==='photo'){$('#pk').hidden=true;PK.step='list'}}
  if(S.info[k]&&S.info[k].img===img)toast('Foto salva.',prev?()=>put('info',k,prev):()=>del('info',k))}
 document.getElementById('avfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f||!me)return;
  if(!/^image\//.test(f.type||'image/')){toast('Escolha uma imagem.');return}
@@ -1356,7 +1382,7 @@ const H={
  bmore:()=>{sugOpen=!sugOpen;clampSug()},
  mopen:b=>{mOpen=mOpen===b.dataset.m?null:b.dataset.m;rMeals()},
  mpick:b=>{const id=b.dataset.m,k=b.dataset.k;mOpen=null;rMeals();if(!ok())return;const cur=msel({id});if(cur.k===k)return;const prev=S.menu[id];const o=(MO[id]||[]).find(x=>x.k===k);
-  put('menu',id,{k,by:me,at:Date.now()}).then(r=>{if(r)toast(`Cardápio: ${o.t}.`,()=>prev?put('menu',id,prev):del('menu',id))})},
+  const at=Date.now();put('menu',id,{k,by:me,at}).then(r=>{if(r)evt('menu',id,{k,at});if(r)toast(`Cardápio: ${o.t}.`,()=>prev?put('menu',id,prev):del('menu',id))})},
  hostedit:()=>{hostEdit=true;rGo()},
  hostcancel:()=>{hostEdit=false;rGo()},
  burger:()=>navOpen(!$('.side').classList.contains('open')),
@@ -1395,7 +1421,7 @@ const H={
  bsug:b=>{const t=b.dataset.t;if(me&&bitems().some(x=>x.who===me&&slug(x.t)===slug(t))){toast('Você já anotou isso.');return}addBring(t)},
  bneed:b=>{const t=b.dataset.t;if(!ok())return;const h=bitems().find(x=>x.who===me&&slug(x.t)===slug(t));if(h){const o=S.bring[h.id];del('bring',h.id).then(r=>{if(r)toast(`Tirado da sua lista: ${t}.`,()=>put('bring',h.id,o))})}else addBring(t)},
  bdel:b=>{const id=b.dataset.id,o=S.bring[id];if(!o||!ok())return;del('bring',id).then(r=>{if(r)toast(`Removido: ${o.t}.`,()=>put('bring',id,o))})},
- cook:b=>{if(!ok())return;const id=b.dataset.m+'__'+me;if(S.cook[id])del('cook',id);else put('cook',id,{m:b.dataset.m,p:me,at:Date.now()}).then(r=>{if(r)toast('Valeu! Você tá na cozinha dessa.')})},
+ cook:b=>{if(!ok())return;const id=b.dataset.m+'__'+me;if(S.cook[id])del('cook',id);else put('cook',id,{m:b.dataset.m,p:me,at:Date.now()}).then(r=>{if(r)evt('cook',id);if(r)toast('Valeu! Você tá na cozinha dessa.')})},
  gf:b=>{gf=b.dataset.f;rGroc()},
  gwho:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),x=gitems().find(y=>y.id===id);let ws=(Array.isArray(c.ws)?c.ws:(c.who?[c.who]:[])).filter(v=>PM[v]);const had=ws.includes(me);
   const W0=c.wq&&typeof c.wq==='object'?c.wq:{};const W={};
@@ -1427,7 +1453,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||!pixAt||Da
 document.addEventListener('keydown',e=>{if(!$('#lb').hidden){if(e.key==='Escape')H.lbclose();else if(e.key==='ArrowRight')lbGo(lbi+1);else if(e.key==='ArrowLeft')lbGo(lbi-1)}else if(!$('#pk').hidden&&PK.step==='photo'){if(e.key==='Escape')H.pklater()}else if(!$('#pk').hidden&&PK.step!=='list'&&/^[0-9]$/.test(e.key)){pkDigit(e.key)}else if(!$('#pk').hidden&&PK.step!=='list'&&e.key==='Backspace'){H.pdel()}else if(e.key==='Escape'&&mOpen){const id=mOpen;mOpen=null;rMeals();const b=$(`.mdd[data-m="${id}"]`);if(b)b.focus()}else if(e.key==='Escape'){if(!$('#pk').hidden){if(PK.step!=='list'&&!PK.change)pick();else $('#pk').hidden=true}else if(chatOn){chatOpen(false,true)}else if(!$('#fabm').hidden){fabOpen(false);$('#fab').focus()}else if($('.side').classList.contains('open')){navOpen(false);$('#burger').focus()}}});
 $('#pk').addEventListener('click',e=>{if(e.target===$('#pk')&&(PK.step==='list'||PK.change))$('#pk').hidden=true});
 $('#bform').addEventListener('submit',e=>{e.preventDefault();const t=$('#bt').value.trim();if(!t)return;const h=bitems().find(x=>slug(x.t)===slug(t));if(h&&h.who!==me)toast(`Atenção: ${PM[h.who].n} também leva isso.`);addBring(t);$('#bt').value=''});
-$('#gform').addEventListener('submit',e=>{e.preventDefault();const t=$('#gt').value.trim();if(!t||!ok())return;{const ex=gitems().find(x=>slug(x.t)===slug(t));if(ex){toast(`${ex.t} já tá na lista, em ${ex.c}.`);return}}const id='c-'+rid();put('groc',id,{t,q:$('#gq').value.trim(),c:$('#gc').value,cu:1,by:me,at:Date.now()}).then(r=>{if(r){toast(`${t} entrou na lista.`);$('#gt').value='';$('#gq').value=''}})});
+$('#gform').addEventListener('submit',e=>{e.preventDefault();const t=$('#gt').value.trim();if(!t||!ok())return;{const ex=gitems().find(x=>slug(x.t)===slug(t));if(ex){toast(`${ex.t} já tá na lista, em ${ex.c}.`);return}}const id='c-'+rid();put('groc',id,{t,q:$('#gq').value.trim(),c:$('#gc').value,cu:1,by:me,at:Date.now()}).then(r=>{if(r){evt('groc',id);toast(`${t} entrou na lista.`);$('#gt').value='';$('#gq').value=''}})});
 $('#ev').addEventListener('input',eprev);
 function ac(inp,src){const w=document.createElement('div');w.className='acw';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
  const ul=document.createElement('ul');ul.className='acl';ul.hidden=true;ul.id=inp.id+'-acl';ul.setAttribute('role','listbox');w.appendChild(ul);
@@ -1452,9 +1478,9 @@ ac($('#bt'),()=>{const m=new Map();bitems().forEach(x=>{const k=slug(x.t);if(!m.
 ac($('#gt'),()=>gitems().map(x=>({t:x.t,h:`<small>já na lista · ${esc(x.c)}</small>`})));
 $('#eform').addEventListener('submit',e=>{e.preventDefault();if(!ok())return;const d=$('#ed').value.trim(),v=parseV($('#ev').value),p=$('#ep').value;
  if(!d){toast('Diga o que foi o gasto.');$('#ed').focus();return}if(!v){toast('Coloque um valor, tipo 152,90.');$('#ev').focus();return}if(!ew.size){toast('Escolha entre quem dividir.');return}
- const id=rid(),w=P.map(x=>x.id).filter(x=>ew.has(x));put('exp',id,{d:d.slice(0,60),v,p,w,k:'g',at:Date.now(),by:me}).then(r=>{if(r){toast(`Lançado: ${d}, ${fm(v)}.`,()=>del('exp',id));$('#ed').value='';$('#ev').value='';eprev()}})});
-$('#mform').addEventListener('submit',e=>{e.preventDefault();const u=$('#mu').value.trim(),t=$('#mt').value.trim()||kind(u);if(!u.startsWith('https://')){toast('Cole um link que comece com https://');$('#mu').focus();return}if(!ok())return;put('music',rid(),{t:t.slice(0,50),u:u.slice(0,500),who:me,at:Date.now()}).then(r=>{if(r){toast('Link adicionado.');$('#mt').value='';$('#mu').value=''}})});
-$('#sform').addEventListener('submit',e=>{e.preventDefault();const t=$('#sn').value.trim();if(!t||!ok())return;const id=rid();put('song',id,{t:t.slice(0,80),who:me,at:Date.now()}).then(r=>{if(r){put('vote',id+'__'+me,{s:id,p:me,at:Date.now()});toast('Sugestão enviada, com o seu voto.');$('#sn').value=''}})});
+ const id=rid(),w=P.map(x=>x.id).filter(x=>ew.has(x));put('exp',id,{d:d.slice(0,60),v,p,w,k:'g',at:Date.now(),by:me}).then(r=>{if(r){evt('exp',id);toast(`Lançado: ${d}, ${fm(v)}.`,()=>del('exp',id));$('#ed').value='';$('#ev').value='';eprev()}})});
+$('#mform').addEventListener('submit',e=>{e.preventDefault();const u=$('#mu').value.trim(),t=$('#mt').value.trim()||kind(u);if(!u.startsWith('https://')){toast('Cole um link que comece com https://');$('#mu').focus();return}if(!ok())return;const mid=rid();put('music',mid,{t:t.slice(0,50),u:u.slice(0,500),who:me,at:Date.now()}).then(r=>{if(r){evt('music',mid);toast('Link adicionado.');$('#mt').value='';$('#mu').value=''}})});
+$('#sform').addEventListener('submit',e=>{e.preventDefault();const t=$('#sn').value.trim();if(!t||!ok())return;const id=rid();put('song',id,{t:t.slice(0,80),who:me,at:Date.now()}).then(r=>{if(r){evt('song',id);put('vote',id+'__'+me,{s:id,p:me,at:Date.now()});toast('Sugestão enviada, com o seu voto.');$('#sn').value=''}})});
 
 $('#ep').innerHTML=P.map(p=>`<option value="${p.id}">${esc(p.n)}</option>`).join('');
 $('#gc').innerHTML=GCATS.map(c=>`<option${c==='Outros'?' selected':''}>${esc(c)}</option>`).join('');
