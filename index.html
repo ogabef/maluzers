@@ -233,6 +233,13 @@ body.locked .cbtn,body.locked .cfab,body.locked .chat{display:none!important}
 .chip:hover{border-color:var(--acc)}
 .chip.on{background:var(--soft);color:var(--mute)}
 .chip.st{cursor:default;padding-left:12px;background:var(--soft)}
+.kd{display:inline-grid;place-items:center;margin-left:4px;color:var(--mute);vertical-align:-3px;flex:none}
+.kd svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.kd.k3 svg{width:18px}
+.chip.on .kd,.chip.need.on .kd{color:inherit;opacity:.75}
+.klab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.klg{display:inline-flex;align-items:center;gap:4px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--mute);font-size:13px}
+.klg .kd{margin-left:0}.klg .kd.k3{margin-left:8px}
 .chip.st:hover{border-color:var(--line)}
 .chip .plus{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--soft);color:var(--acc);font-weight:700}
 .lab{font-size:14px;font-weight:620;color:var(--mute)}
@@ -741,7 +748,7 @@ button.tag .avs .av{box-shadow:0 0 0 2px var(--accs)}
     <article class="p c12">
       <form class="row" id="bform" autocomplete="off"><input class="field" id="bt" maxlength="80" placeholder="Eu levo…" aria-label="O que você vai levar"><button class="btn pri" type="submit">Adicionar</button></form>
       <div style="display:grid;gap:6px"><span class="lab">A casa não fornece, cada um leva o seu</span><div class="chips" id="bneed"></div></div>
-      <div style="display:grid;gap:6px"><span class="lab">Ideias pra dividir</span><div class="chips" id="bsug"></div><button class="more" id="bmore" data-act="bmore" aria-controls="bsug" aria-expanded="false" hidden></button></div>
+      <div style="display:grid;gap:6px"><span class="lab klab">Mais ideias <span class="klg"><span class="kd" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="3.3"/><path d="M5.8 20c.6-3.7 3.1-6 6.2-6s5.6 2.3 6.2 6"/></svg></span>cada um leva o seu <span class="kd k3" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="2.7"/><path d="M7.6 19.5c.5-3 2.3-4.8 4.4-4.8s3.9 1.8 4.4 4.8"/><circle cx="5.3" cy="10" r="2.1"/><path d="M1.8 18.6c.3-2.3 1.6-3.7 3.4-3.9"/><circle cx="18.7" cy="10" r="2.1"/><path d="M22.2 18.6c-.3-2.3-1.6-3.7-3.4-3.9"/></svg></span>um leva pra todo mundo</span></span><div class="chips" id="bsug"></div><button class="more" id="bmore" data-act="bmore" aria-controls="bsug" aria-expanded="false" hidden></button></div>
     </article>
   </div>
   <div class="bento" id="bgrid" style="margin-top:14px"></div>
@@ -910,6 +917,8 @@ const INST=[19767,19767,19767,19767,19767,19765];
 const DUE=INST.map((_,i)=>new Date(2027,i,5));
 const MON=['jan','fev','mar','abr','mai','jun'];
 const NEED=['Toalha de banho','Toalha de praia','Fronha e travesseiro','Coberta ou edredom'];
+// Individual: cada um leva o seu. Coletivo: um leva pra todo mundo.
+const IND=new Set(['Protetor solar','Cadeiras de praia','Canga','Roupa branca pra virada','Carregador portátil'].map(slug));
 const SUG=['Sabão de roupa','Caixa de som','Cooler','Guarda-sol','Cadeiras de praia','Protetor solar','Repelente','Roupa branca pra virada','Baralho e UNO','Extensão elétrica','Boia de piscina','Faca de churrasco','Tábua de carne','Carregador portátil','Chimarrão (cuia e térmica)','Frescobol e bola','Canga','Bomba de encher boia','Jogos de tabuleiro','Kit farmácia','Lanterna','Abridor e saca-rolhas','Acendedor de churrasqueira','Bolsa térmica','Adaptador de tomada','Luzinhas pra decorar','Estrelinhas pra meia-noite','Copos pra beer pong','Air fryer'];
 const DAYS=[
  {d:'Qua 30',s:'chegada',dt:new Date(2026,11,30),m:[
@@ -1205,14 +1214,18 @@ function rSteps(){const el=$('#paysteps'),today=sod(new Date());
  <ol class="steps"><li class="${pixAt?'done':'go'}"><b>${pixAt?CHK:'1'}</b><span class="grow">Copie a chave Pix do Gabe</span><button class="btn sm${pixAt?'':' pri'}" data-act="pix">${pixAt?'Copiar de novo':'Copiar chave'}</button></li>
  <li class="${pixAt?'go':''}"><b>2</b><span class="grow">Pague ${fm(INST[i])} no app do seu banco</span><button class="btn sm" data-act="copy" data-v="${(INST[i]/100).toFixed(2).replace('.',',')}" data-m="Valor copiado: ${fm(INST[i])}">Copiar valor</button></li>
  <li><b>3</b><span class="grow">Volte aqui e avise que pagou</span><button class="btn sm pri" data-act="pay" data-p="${me}" data-i="${i}">Já fiz o Pix</button></li></ol>${waitTxt}`}
+const IC1='<svg viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="3.3"/><path d="M5.8 20c.6-3.7 3.1-6 6.2-6s5.6 2.3 6.2 6"/></svg>';
+const IC3='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="2.7"/><path d="M7.6 19.5c.5-3 2.3-4.8 4.4-4.8s3.9 1.8 4.4 4.8"/><circle cx="5.3" cy="10" r="2.1"/><path d="M1.8 18.6c.3-2.3 1.6-3.7 3.4-3.9"/><circle cx="18.7" cy="10" r="2.1"/><path d="M22.2 18.6c-.3-2.3-1.6-3.7-3.4-3.9"/></svg>';
+const isInd=t=>NEED.some(n=>slug(n)===slug(t))||IND.has(slug(t)),isKnown=t=>isInd(t)||SUG.some(n=>slug(n)===slug(t));
+const kd=t=>!isKnown(t)?'':isInd(t)?`<span class="kd" title="Individual: cada um leva o seu" role="img" aria-label="individual">${IC1}</span>`:`<span class="kd k3" title="Coletivo: um leva pra todo mundo" role="img" aria-label="coletivo">${IC3}</span>`;
 function rBring(){const it=bitems();
  const holders=t=>P.map(p=>p.id).filter(id=>it.some(x=>x.who===id&&slug(x.t)===slug(t)));
- $('#bneed').innerHTML=NEED.map(t=>{const hs=holders(t),mine=!!me&&hs.includes(me);return `<button class="chip need${mine?' on':''}" data-act="bneed" data-t="${esc(t)}" aria-pressed="${mine}">${mine?`<span class="ok">${CHK}</span>`:'<span class="plus" aria-hidden="true">+</span>'}${esc(t)}${hs.length?` <span class="cnt">· ${hs.length}</span>`:''}</button>`}).join('');
+ $('#bneed').innerHTML=NEED.map(t=>{const hs=holders(t),mine=!!me&&hs.includes(me);return `<button class="chip need${mine?' on':''}" data-act="bneed" data-t="${esc(t)}" aria-pressed="${mine}">${mine?`<span class="ok">${CHK}</span>`:'<span class="plus" aria-hidden="true">+</span>'}${esc(t)}${kd(t)}${hs.length?` <span class="cnt">· ${hs.length}</span>`:''}</button>`}).join('');
  $('#bsug').innerHTML=SUG.map(t=>{const hs=holders(t),mine=!!me&&hs.includes(me);
-  if(!hs.length)return `<button class="chip" data-act="bsug" data-t="${esc(t)}"><span class="plus" aria-hidden="true">+</span>${esc(t)}</button>`;
-  return `<span class="chip on multi${mine?' mine':''}"><span class="avs">${hs.map(id=>av(id,'sm')).join('')}</span>${esc(t)}<span class="cnt">· ${hs.length===1?esc(PM[hs[0]].n):hs.length+' pessoas'}</span>${mine?'':`<button class="plus2" data-act="bsug" data-t="${esc(t)}" aria-label="Eu também levo ${esc(t)}" title="Eu também levo">+</button>`}</span>`}).join('');
+  if(!hs.length)return `<button class="chip" data-act="bsug" data-t="${esc(t)}"><span class="plus" aria-hidden="true">+</span>${esc(t)}${kd(t)}</button>`;
+  return `<span class="chip on multi${mine?' mine':''}"><span class="avs">${hs.map(id=>av(id,'sm')).join('')}</span>${esc(t)}${kd(t)}<span class="cnt">· ${hs.length===1?esc(PM[hs[0]].n):hs.length+' pessoas'}</span>${mine?'':`<button class="plus2" data-act="bsug" data-t="${esc(t)}" aria-label="Eu também levo ${esc(t)}" title="Eu também levo">+</button>`}</span>`}).join('');
  clampSug();
- $('#bgrid').innerHTML=P.map(p=>{const m=it.filter(x=>x.who===p.id);return `<article class="p bcol c3${p.id===me?' me':''}"><div class="ph">${av(p.id)}<h2>${esc(p.n)}</h2><small>${m.length?plural(m.length,'item','itens'):''}</small></div>${m.length?`<ul class="list">${m.map(x=>`<li><span class="grow">${esc(x.t)}</span>${x.who===me?`<button class="x" data-act="bdel" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Ainda nada por aqui.</p>'}</article>`}).join('');
+ $('#bgrid').innerHTML=P.map(p=>{const m=it.filter(x=>x.who===p.id);return `<article class="p bcol c3${p.id===me?' me':''}"><div class="ph">${av(p.id)}<h2>${esc(p.n)}</h2><small>${m.length?plural(m.length,'item','itens'):''}</small></div>${m.length?`<ul class="list">${m.map(x=>`<li><span class="grow"><span>${esc(x.t)}${kd(x.t)}</span></span>${x.who===me?`<button class="x" data-act="bdel" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Ainda nada por aqui.</p>'}</article>`}).join('');
  $('#n-bring').textContent=it.length||'';
 }
 function addBring(t){if(!ok())return;const id=rid();put('bring',id,{t:t.slice(0,80),who:me,at:Date.now()}).then(r=>{if(r)evt('bring',id);if(r)toast(`Anotado: você leva ${t}.`,()=>del('bring',id))})}
