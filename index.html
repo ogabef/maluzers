@@ -475,6 +475,13 @@ button.tag{cursor:pointer;background:var(--accs);color:var(--acc)}
 .qty button{width:23px;height:28px;border:0;background:none;cursor:pointer;font-size:16px;line-height:1;color:var(--mute);display:grid;place-items:center;padding:0;border-radius:7px}
 .qty button:hover{color:var(--acc);background:var(--soft)}
 .gi{--ch:32px}
+.gi.edit{flex-wrap:wrap}
+.gpart{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0 8px 30px}
+.gpl{font-size:13px;font-weight:620}
+.gpart small{color:var(--mute);font-size:13px}
+.gpb{display:flex;gap:6px;margin-left:auto}
+.gt em.lf,.gpart em.lf{font-style:normal;color:#c2410c;font-weight:600}
+.tag .mp{font-variant-numeric:tabular-nums;padding:0 2px 0 1px}
 @media(pointer:coarse){.gi{--ch:36px}.qty button{width:28px}}
 .gi .qty,.gi .claim,.gi .tag{height:var(--ch);min-height:0;box-sizing:border-box}
 .gi .qty button{height:calc(var(--ch) - 2px)}
@@ -885,7 +892,7 @@ async function del(c,id){if(mode==='local'){delete S[c][id];saveLocal();render()
 
 const VIEWS=['visao','casa','pagamentos','levar','cardapio','mercado','contas','trilha','pessoas'];
 const ALIAS={grana:'pagamentos',som:'trilha',top:'visao',eu:'pessoas'};
-function route(){let v=location.hash.slice(1);v=ALIAS[v]||v;if(!VIEWS.includes(v))v='visao';$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.body.dataset.view=v;mOpen=null;$$('.acc details').forEach(d=>d.open=false);navOpen(false);fabOpen(false);window.scrollTo(0,0)}
+function route(){let v=location.hash.slice(1);v=ALIAS[v]||v;if(!VIEWS.includes(v))v='visao';$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);$$('#nav a,#tabbar a').forEach(a=>a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.body.dataset.view=v;mOpen=null;gEdit=null;$$('.acc details').forEach(d=>d.open=false);navOpen(false);fabOpen(false);window.scrollTo(0,0)}
 function navOpen(o){$('.side').classList.toggle('open',o);$('#burger').setAttribute('aria-expanded',o);$('#scrim').hidden=!o;if(o)fabOpen(false)}
 function fabOpen(o){$('#fabm').hidden=!o;$('#fab').setAttribute('aria-expanded',o)}
 const SHORT={casa:'Casa',pagamentos:'Parcelas',levar:'Itens',visao:'Painel',cardapio:'Cardápio',mercado:'Mercado',contas:'Contas'};
@@ -900,7 +907,12 @@ function bitems(){return Object.entries(S.bring).map(([id,o])=>({id,...o})).filt
 function pq(q){const m=String(q||'').match(/^(\d+(?:,\d+)?)\s*(.*)$/);if(!m)return null;const n=parseFloat(m[1].replace(',','.'));if(!(n>0))return null;const u=m[2];return {n,u,st:/^g\b/.test(u)?100:(n%1?0.5:1)}}
 const fq=(n,u)=>String(Math.round(n*100)/100).replace('.',',')+(u?' '+u:'');
 function gmk(id,c,t,q,o){const ws=(Array.isArray(o.ws)?o.ws:(o.who?[o.who]:[])).filter((x,i,a)=>PM[x]&&a.indexOf(x)===i);const p=pq(q);const nq=p?(typeof o.n==='number'&&o.n>0?o.n:p.n):null;
- return {id,c,t,q:p?fq(nq,p.u):q,q0:q,st:p?p.st:0,nq,ed:!!p&&nq!==p.n,ws,who:ws[0]||null,ok:!!o.ok}}
+ let parts=null,left=null;
+ if(p&&ws.length){const W=o.wq&&typeof o.wq==='object'?o.wq:{};const def=ws.filter(i=>typeof W[i]==='number'&&W[i]>=0&&isFinite(W[i]));const sumD=def.reduce((a,i)=>a+W[i],0);const und=ws.filter(i=>!def.includes(i));const share=und.length?Math.max(0,(nq-sumD)/und.length):0;
+  parts={};ws.forEach(i=>parts[i]=def.includes(i)?W[i]:Math.round(share*100)/100);left=Math.round((nq-ws.reduce((a,i)=>a+parts[i],0))*100)/100}
+ return {id,c,t,q:p?fq(nq,p.u):q,q0:q,u:p?p.u:'',st:p?p.st:0,nq,ed:!!p&&nq!==p.n,ws,who:ws[0]||null,ok:!!o.ok,parts,left}}
+const r2=n=>Math.round(n*100)/100;
+let gEdit=null;
 function gitems(){const out=[];
  G.forEach(([c,l])=>l.forEach(([t,q])=>{const id='g-'+slug(t);const o=S.groc[id]||{};if(!o.hid)out.push(gmk(id,c,t,q,o))}));
  Object.entries(S.groc).forEach(([id,o])=>{if(o.cu&&!o.hid&&o.t)out.push(gmk(id,GCATS.includes(o.c)?o.c:'Outros',o.t,o.q||'',o))});return out}
@@ -1027,13 +1039,18 @@ function rMeals(){
 }
 
 function gi(x){const mine=!!me&&x.ws.includes(me),n=x.ws.length,avs=`<span class="avs">${x.ws.map(id=>av(id,'sm')).join('')}</span>`;let own;
+ const split=!!x.parts&&(n>1||x.left!==0);
  if(!n)own=`<button class="claim" data-act="gwho" data-id="${esc(x.id)}">Eu levo</button>`;
+ else if(mine&&x.st)own=`<button class="tag" data-act="gedit" data-id="${esc(x.id)}" aria-expanded="${gEdit===x.id}" aria-label="Sua parte de ${esc(x.t)}: ${esc(fq(x.parts[me],x.u))}. Toque pra ajustar." title="Ajustar sua parte">${avs}<span class="mp">${esc(fq(x.parts[me],''))}</span></button>`;
  else if(mine)own=`<button class="tag" data-act="gwho" data-id="${esc(x.id)}" aria-label="${n>1?`Você e mais ${n-1} levam`:'Você leva'} ${esc(x.t)}. Toque pra sair." title="Toque pra sair">${avs}×</button>`;
  else own=`<span class="gw"><span class="tag" title="${x.ws.map(id=>esc(PM[id].n)).join(', ')}">${avs}</span><button class="plus2" data-act="gwho" data-id="${esc(x.id)}" aria-label="Eu também levo ${esc(x.t)}" title="Eu também levo">+</button></span>`;
  const p=x.st?pq(x.q0):null;
- const sub=p?`${esc(p.u||'unidades')}${x.ed?` <em>· sugerido ${esc(fq(p.n,''))}</em>`:''}`:esc(x.q);
- const qty=x.st?`<span class="qty${x.ed?' ed':''}"><button data-act="gq" data-id="${esc(x.id)}" data-d="-1" aria-label="Menos ${esc(x.t)}">−</button><b aria-label="${esc(x.q)}">${esc(fq(x.nq,''))}</b><button data-act="gq" data-id="${esc(x.id)}" data-d="1" aria-label="Mais ${esc(x.t)}">+</button></span>`:'';
- return `<div class="gi${x.ok?' ok':''}"><button class="ck" data-act="gok" data-id="${esc(x.id)}" role="checkbox" aria-checked="${x.ok}" aria-label="Comprado: ${esc(x.t)}">${CHK}</button><span class="gt">${esc(x.t)}<small>${sub}</small></span>${qty}${own}<button class="x" data-act="ghide" data-id="${esc(x.id)}" aria-label="Tirar da lista: ${esc(x.t)}">×</button></div>`}
+ const lf=x.left>0?` · <em class="lf">falta ${esc(fq(x.left,''))}</em>`:x.left<0?` · <em>sobra ${esc(fq(-x.left,''))}</em>`:'';
+ const sub=p?`${esc(p.u||'unidades')}${x.ed?` <em>· sugerido ${esc(fq(p.n,''))}</em>`:''}${split?` · ${x.ws.map(id=>`${esc(PM[id].n)} ${esc(fq(x.parts[id],''))}`).join(' · ')}${lf}`:''}`:esc(x.q);
+ const qty=x.st?`<span class="qty${x.ed?' ed':''}"><button data-act="gq" data-id="${esc(x.id)}" data-d="-1" aria-label="Menos ${esc(x.t)} no total">−</button><b aria-label="Total: ${esc(x.q)}">${esc(fq(x.nq,''))}</b><button data-act="gq" data-id="${esc(x.id)}" data-d="1" aria-label="Mais ${esc(x.t)} no total">+</button></span>`:'';
+ const ed=gEdit===x.id&&mine&&x.st;
+ const part=ed?`<div class="gpart"><span class="gpl">Sua parte</span><span class="qty"><button data-act="gp" data-id="${esc(x.id)}" data-d="-1" aria-label="Diminuir sua parte">−</button><b>${esc(fq(x.parts[me],''))}</b><button data-act="gp" data-id="${esc(x.id)}" data-d="1" aria-label="Aumentar sua parte">+</button></span><small>${esc(x.u||'unidades')} de ${esc(fq(x.nq,''))}${x.left>0?` · <em class="lf">falta ${esc(fq(x.left,''))}</em>`:x.left<0?` · sobra ${esc(fq(-x.left,''))}`:' · completo'}</small><span class="gpb"><button class="btn sm" data-act="gleave" data-id="${esc(x.id)}">Não levo mais</button><button class="btn sm pri" data-act="gdone">Pronto</button></span></div>`:'';
+ return `<div class="gi${x.ok?' ok':''}${ed?' edit':''}"><button class="ck" data-act="gok" data-id="${esc(x.id)}" role="checkbox" aria-checked="${x.ok}" aria-label="Comprado: ${esc(x.t)}">${CHK}</button><span class="gt">${esc(x.t)}<small>${sub}</small></span>${qty}${own}<button class="x" data-act="ghide" data-id="${esc(x.id)}" aria-label="Tirar da lista: ${esc(x.t)}">×</button>${part}</div>`}
 let sugOpen=false;const SMQ=matchMedia('(max-width:1000px)');
 function clampSug(){const el=$('#bsug'),bt=$('#bmore');if(!el||!bt||!el.offsetParent)return;const kids=[...el.children];
  const free=()=>{el.style.maxHeight='';el.classList.remove('clip');kids.forEach(k=>k.inert=false)};
@@ -1160,7 +1177,7 @@ function pDetail(id){const d=pdata(id),p=PM[id],self=id===me,G=me==='gabe',today
  const who=self?'você':p.n;
  const ex=`<span class="big">${sgn(d.bal)}<small>${d.bal>0?'recebe':d.bal<0?'deve':'zerado'}</small></span>${d.st.length?`<ul class="list">${d.st.map(x=>`<li>${av(x.f===id?x.t:x.f,'sm')}<span class="grow">${x.f===id?`${self?'Você paga':esc(p.n)+' paga'} pra ${esc(PM[x.t].n)}`:`${esc(PM[x.f].n)} paga pra ${esc(who)}`}</span><b class="num">${fm(x.v)}</b></li>`).join('')}</ul>`:''}<p class="sub">${d.spent.length?`Pagou ${plural(d.spent.length,'gasto','gastos')} do grupo, ${fm(d.spent.reduce((a,x)=>a+x.v,0))} no total.`:'Nenhum gasto lançado no nome.'}</p>`;
  const br=d.bring.length?`<ul class="list">${d.bring.map(x=>`<li><span class="grow">${esc(x.t)}</span></li>`).join('')}</ul>`:`<p class="empty">Nada anotado ainda.</p>`;
- const gr=d.groc.length?`<p class="sub">${d.groc.filter(x=>x.ok).length} de ${d.groc.length} comprados</p><ul class="list">${d.groc.map(x=>`<li><span style="color:${x.ok?'var(--pos)':'var(--line)'}">${CHK}</span><span class="grow" style="${x.ok?'text-decoration:line-through;color:var(--mute)':''}">${esc(x.t)}<small>${esc(x.q)}</small></span></li>`).join('')}</ul>`:`<p class="empty">Nenhum item da lista ainda.</p>`;
+ const gr=d.groc.length?`<p class="sub">${d.groc.filter(x=>x.ok).length} de ${d.groc.length} comprados</p><ul class="list">${d.groc.map(x=>`<li><span style="color:${x.ok?'var(--pos)':'var(--line)'}">${CHK}</span><span class="grow" style="${x.ok?'text-decoration:line-through;color:var(--mute)':''}">${esc(x.t)}<small>${esc(x.parts&&x.ws.length>1?`${fq(x.parts[id],x.u)} de ${x.q}`:x.q)}</small></span></li>`).join('')}</ul>`:`<p class="empty">Nenhum item da lista ainda.</p>`;
  const ml=d.meals.length?`<ul class="list">${d.meals.map(m=>`<li><span class="grow"><b style="font-weight:620">${esc(m.t)}</b><small>${esc(m.d)} · ${esc(m.k.toLowerCase())}</small></span></li>`).join('')}</ul>`:`<p class="empty">Não tá em nenhuma cozinha ainda.</p>`;
  const mu=(d.lk.length||d.mySongs.length||d.voted.length)?`<ul class="list">${d.lk.map(x=>`<li><span class="grow"><a href="${esc(x.u)}" target="_blank" rel="noopener" style="font-weight:620;text-decoration:none">${esc(x.t)}</a><small>${esc(kind(x.u))}</small></span></li>`).join('')}${d.mySongs.map(x=>`<li><span class="grow">${esc(x.t)}<small>sugeriu pra meia-noite · ${plural(x.v.length,'voto','votos')}</small></span></li>`).join('')}${d.voted.filter(x=>x.who!==id).map(x=>`<li><span class="grow">${esc(x.t)}<small>votou</small></span></li>`).join('')}</ul>`:`<p class="empty">Nenhum link nem música ainda.</p>`;
  return `<div class="bento">${idc}${card('c8','Pagamentos','pagamentos',pay)}${card('c4','Contas','contas',ex)}${card('c4','Itens que leva','levar',br)}${card('c4','Mercado','mercado',gr)}${card('c6','Cozinha','cardapio',ml)}${card('c6','Trilha','trilha',mu)}</div>`}
@@ -1220,11 +1237,20 @@ const H={
  bdel:b=>{const id=b.dataset.id,o=S.bring[id];if(!o||!ok())return;del('bring',id).then(r=>{if(r)toast(`Removido: ${o.t}.`,()=>put('bring',id,o))})},
  cook:b=>{if(!ok())return;const id=b.dataset.m+'__'+me;if(S.cook[id])del('cook',id);else put('cook',id,{m:b.dataset.m,p:me,at:Date.now()}).then(r=>{if(r)toast('Valeu! Você tá na cozinha dessa.')})},
  gf:b=>{gf=b.dataset.f;rGroc()},
- gwho:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id);let ws=(Array.isArray(c.ws)?c.ws:(c.who?[c.who]:[])).filter(x=>PM[x]);const had=ws.includes(me);ws=had?ws.filter(x=>x!==me):[...ws,me];c.ws=ws;delete c.who;put('groc',id,c).then(r=>{if(r&&!had)toast(ws.length>1?'Anotado: você também leva.':'Anotado na sua lista.')})},
+ gwho:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),x=gitems().find(y=>y.id===id);let ws=(Array.isArray(c.ws)?c.ws:(c.who?[c.who]:[])).filter(v=>PM[v]);const had=ws.includes(me);
+  const W0=c.wq&&typeof c.wq==='object'?c.wq:{};const W={};
+  if(had){ws=ws.filter(v=>v!==me);ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]})}
+  else{ws=[...ws,me];ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});if(x&&x.st&&ws.length>1){W[me]=Math.max(x.st,r2(Math.round(x.nq/ws.length/x.st)*x.st));gEdit=id}}
+  if(Object.keys(W).length)c.wq=W;else delete c.wq;
+  c.ws=ws;delete c.who;put('groc',id,c).then(r=>{if(r&&!had)toast(ws.length>1?'Anotado: você também leva. Ajuste sua parte.':'Anotado na sua lista.')})},
+ gedit:b=>{const id=b.dataset.id;gEdit=gEdit===id?null:id;rGroc()},
+ gdone:()=>{gEdit=null;rGroc()},
+ gleave:b=>{gEdit=null;H.gwho(b)},
+ gp:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st||!x.parts||!(me in x.parts))return;let v=r2(x.parts[me]+d*x.st);if(v<x.st)v=x.st;if(v===x.parts[me])return;const c=gcur(id);const W={};const W0=c.wq&&typeof c.wq==='object'?c.wq:{};x.ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});W[me]=v;c.wq=W;put('groc',id,c)},
  gq:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st)return;const c=gcur(id);let n=Math.round((x.nq+d*x.st)*100)/100;if(n<x.st)n=x.st;if(n===x.nq)return;if(n===pq(x.q0).n)delete c.n;else c.n=n;put('groc',id,c)},
  gok:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id);c.ok=!c.ok;put('groc',id,c)},
  ghide:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c};c.hid=1;put('groc',id,c).then(r=>{if(r)toast('Item tirado da lista.',()=>put('groc',id,prev))})},
- gcopy:()=>{if(!me){pick();return}const m=gitems().filter(x=>x.ws.includes(me));if(!m.length){toast('Você ainda não pegou nenhum item da lista.');return}copy('Mercado · Réveillon Maluzers\n'+m.map(x=>`${x.ok?'[x]':'[ ]'} ${x.t} (${x.q})`).join('\n'),`Sua lista com ${m.length} itens foi copiada.`)},
+ gcopy:()=>{if(!me){pick();return}const m=gitems().filter(x=>x.ws.includes(me));if(!m.length){toast('Você ainda não pegou nenhum item da lista.');return}copy('Mercado · Réveillon Maluzers\n'+m.map(x=>`${x.ok?'[x]':'[ ]'} ${x.t} (${x.parts&&x.ws.length>1?`${fq(x.parts[me],x.u)} de ${x.q}`:x.q})`).join('\n'),`Sua lista com ${m.length} itens foi copiada.`)},
  ew:b=>{const p=b.dataset.p;ew.has(p)?ew.delete(p):ew.add(p);b.setAttribute('aria-pressed',ew.has(p));eprev()},
  eall:()=>{const all=ew.size===8;P.forEach(p=>all?ew.delete(p.id):ew.add(p.id));$$('#ewho .chip').forEach(c=>c.setAttribute('aria-pressed',ew.has(c.dataset.p)));eprev()},
  eset:b=>{if(!ok())return;const f=b.dataset.f,t=b.dataset.t,v=+b.dataset.v;const id=rid();put('exp',id,{d:'Acerto',v,p:f,w:[t],k:'a',at:Date.now(),by:me}).then(r=>{if(r)toast(`Registrado: ${PM[f].n} pagou ${fm(v)} pra ${PM[t].n}.`,()=>del('exp',id))})},
