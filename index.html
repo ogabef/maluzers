@@ -466,7 +466,12 @@ button.tag{cursor:pointer;background:var(--accs);color:var(--acc)}
 .qty{display:inline-flex;align-items:center;flex:none;height:30px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .qty button{width:23px;height:28px;border:0;background:none;cursor:pointer;font-size:16px;line-height:1;color:var(--mute);display:grid;place-items:center;padding:0;border-radius:7px}
 .qty button:hover{color:var(--acc);background:var(--soft)}
-@media(pointer:coarse){.qty{height:34px}.qty button{width:28px;height:32px}}
+.gi{--ch:32px}
+@media(pointer:coarse){.gi{--ch:36px}.qty button{width:28px}}
+.gi .qty,.gi .claim,.gi .tag{height:var(--ch);min-height:0;box-sizing:border-box}
+.gi .qty button{height:calc(var(--ch) - 2px)}
+.gi .claim{display:inline-flex;align-items:center;padding-top:0;padding-bottom:0}
+.gi .plus2{width:var(--ch);height:var(--ch);box-sizing:border-box}
 .qty b{font-size:13px;font-weight:650;min-width:18px;text-align:center;font-variant-numeric:tabular-nums}
 .qty.ed{border-color:var(--acc)}
 .qty.ed b{color:var(--acc)}
