@@ -607,7 +607,7 @@ button.tag .avs .av{box-shadow:0 0 0 2px var(--accs)}
 </section>
 
 <section class="view" id="v-cardapio" hidden aria-labelledby="h-card">
-  <div class="vh"><div><h1 id="h-card">Cardápio</h1><p>Sugestão pra cinco dias: dois churrascos, a ceia da virada e um dia de folga da cozinha. Toque no nome do prato pra trocar por outra opção; quem topa cozinhar toca em “Eu cozinho”.</p></div></div>
+  <div class="vh"><div><h1 id="h-card">Cardápio</h1><p>Sugestão pra cinco dias: café da manhã todo dia e, em cada refeição, um prato sugerido e uma alternativa. O Mercado segue o prato sugerido. Toque no nome do prato pra trocar por outra opção; quem topa cozinhar toca em “Eu cozinho”.</p></div></div>
   <div class="days" id="days"></div>
   <div class="bento" style="margin-top:14px"><article class="p c12"><div class="ph"><h2>Bar da casa</h2><a href="#mercado">Quantidades na lista de mercado</a></div><div class="drinks" id="drinks"></div></article></div>
 </section>
@@ -749,63 +749,43 @@ const INST=[19767,19767,19767,19767,19767,19765];
 const DUE=INST.map((_,i)=>new Date(2027,i,5));
 const MON=['jan','fev','mar','abr','mai','jun'];
 const NEED=['Toalha de banho','Toalha de praia','Fronha e travesseiro','Coberta ou edredom'];
-const SUG=['Sabão de roupa','Caixa de som','Cooler','Guarda-sol','Cadeiras de praia','Protetor solar','Repelente','Roupa branca pra virada','Baralho e UNO','Extensão elétrica','Boia de piscina','Faca de churrasco','Tábua de carne','Carregador portátil','Chimarrão (cuia e térmica)','Frescobol e bola','Canga','Bomba de encher boia','Jogos de tabuleiro','Kit farmácia','Lanterna','Abridor e saca-rolhas','Acendedor de churrasqueira','Bolsa térmica','Adaptador de tomada','Luzinhas pra decorar','Estrelinhas pra meia-noite','Copos pra beer pong'];
+const SUG=['Sabão de roupa','Caixa de som','Cooler','Guarda-sol','Cadeiras de praia','Protetor solar','Repelente','Roupa branca pra virada','Baralho e UNO','Extensão elétrica','Boia de piscina','Faca de churrasco','Tábua de carne','Carregador portátil','Chimarrão (cuia e térmica)','Frescobol e bola','Canga','Bomba de encher boia','Jogos de tabuleiro','Kit farmácia','Lanterna','Abridor e saca-rolhas','Acendedor de churrasqueira','Bolsa térmica','Adaptador de tomada','Luzinhas pra decorar','Estrelinhas pra meia-noite','Copos pra beer pong','Air fryer'];
 const DAYS=[
  {d:'Qua 30',s:'chegada',dt:new Date(2026,11,30),m:[
   {id:'m30j',h:20,k:'Jantar',t:'Carreteiro',x:'Arroz com carne moída numa panela só: rende pra todo mundo e não pede esforço depois da estrada. Salada verde do lado.'}]},
  {d:'Qui 31',s:'véspera',dt:new Date(2026,11,31),m:[
   {id:'m31c',h:10,k:'Café',t:'Café da manhã',x:'Pão da padaria, ovos mexidos, frios, frutas e café passado.'},
-  {id:'m31a',h:13,k:'Almoço',t:'Sanduíche natural e melancia',x:'Frio, leve e rápido, pra aproveitar a piscina e guardar espaço pra ceia.'},
+  {id:'m31a',h:13,k:'Almoço',t:'Galinhada',x:'Arroz com coxa e sobrecoxa, açafrão e milho numa panela só.'},
   {id:'m31n',h:21,k:'Ceia',t:'Churrasco da virada',x:'Picanha e linguiça no espeto giratório, lentilha pra dar sorte, salpicão, arroz, farofa e sagu de vinho com creme.',big:1}]},
  {d:'Sex 1º',s:'ano novo',dt:new Date(2027,0,1),m:[
   {id:'m01b',h:11,k:'Café',t:'Café da manhã',x:'Pão da padaria, ovos mexidos, frios, frutas e café passado.'},
-  {id:'m01j',h:20,k:'Jantar',t:'Smash burger na chapa',x:'Carne bem prensada, cheddar e bacon. Cada um monta o seu.'}]},
+  {id:'m01a',h:15,k:'Almoço',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'},
+  {id:'m01j',h:21,k:'Jantar',t:'Smash burger na chapa',x:'Carne bem prensada, cheddar e bacon. Cada um monta o seu.'}]},
  {d:'Sáb 2',s:'último dia',dt:new Date(2027,0,2),m:[
   {id:'m02c',h:10,k:'Café',t:'Café da manhã',x:'Pão da padaria, ovos mexidos, frios, frutas e café passado.'},
-  {id:'m02a',h:13,k:'Almoço',t:'Frutos do mar fora',x:'Folga da cozinha: almoço num restaurante perto da praia.'},
-  {id:'m02j',h:20,k:'Jantar',t:'Churras de despedida',x:'Coração, asinha, queijo coalho e pão de alho, depois do pôr do sol na serra.'}]},
+  {id:'m02a',h:13,k:'Almoço',t:'Strogonoff de frango',x:'Frango em cubos, creme de leite, champignon e um toque de ketchup, com arroz e batata palha.'},
+  {id:'m02j',h:20,k:'Jantar',t:'Cachorro-quente',x:'Salsicha no molho, pão, batata palha, milho e ervilha. Cada um monta o seu.'}]},
  {d:'Dom 3',s:'checkout 11h',dt:new Date(2027,0,3),m:[
   {id:'m03c',h:9,k:'Café',t:'Café da manhã',x:'Pão da padaria, ovos mexidos, frios, frutas e café passado. Último dia: aproveita o que sobrou antes do checkout.'}]}];
 const CAFE=[{k:'reforcado',t:'Café da manhã',x:'Pão da padaria, ovos mexidos, frios, frutas e café passado.'}];
+// No máximo duas opções por refeição; a primeira é a sugestão e é ela que o Mercado considera.
 const MO={
  m30j:[{k:'carreteiro',t:'Carreteiro',x:'Arroz com carne moída numa panela só: rende pra todo mundo e não pede esforço depois da estrada. Salada verde do lado.'},
-  {k:'bolonhesa',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'},
-  {k:'cachorro',t:'Cachorro-quente',x:'Salsicha no molho, pão, batata palha, milho e ervilha. Cada um monta o seu.'},
-  {k:'galinhada',t:'Galinhada',x:'Arroz com frango, açafrão e milho numa panela só.'},
-  {k:'xis',t:'Xis gaúcho',x:'Cada um monta o seu na chapa: carne, ovo, milho, ervilha e maionese.'},
-  {k:'tele30',t:'Tele-entrega',x:'Ninguém cozinha: pizza ou xis do delivery pra chegar e cair na piscina.',f:1}],
+  {k:'cachorro',t:'Cachorro-quente',x:'Salsicha no molho, pão, batata palha, milho e ervilha. Cada um monta o seu.'}],
  m31c:CAFE,
- m31a:[{k:'natural',t:'Sanduíche natural e melancia',x:'Frio, leve e rápido, pra aproveitar a piscina e guardar espaço pra ceia.'},
-  {k:'misto',t:'Misto-quente na chapa',x:'Pão de forma, presunto e queijo. Sai em dez minutos.'},
-  {k:'tortafria',t:'Torta fria de frango',x:'Pão de forma, frango desfiado, maionese e batata palha. Faz de manhã e fica na geladeira.'},
-  {k:'bolonhesa',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'},
-  {k:'galinhada',t:'Galinhada',x:'Arroz com frango, açafrão e milho numa panela só.'},
-  {k:'saladamassa',t:'Salada de massa fria',x:'Parafuso, frango desfiado, milho, tomate e maionese. Faz de manhã e deixa na geladeira.'},
-  {k:'pastel',t:'Pastel na praia',x:'Almoço fora, na beira-mar, e volta pra arrumar a ceia.',f:1}],
- m31n:[{k:'churras',t:'Churrasco da virada',x:'Picanha e linguiça no espeto giratório, lentilha pra dar sorte, salpicão, arroz, farofa e sagu de vinho com creme.'},
-  {k:'classica',t:'Ceia clássica',x:'Chester ou tender assado, arroz à grega, farofa, salpicão, lentilha e pavê.'},
-  {k:'pernil',t:'Pernil assado',x:'Pernil marinado no forno desde a tarde, farofa de bacon, maionese de batata e lentilha.'},
-  {k:'mar',t:'Ceia do mar',x:'Camarão na moranga, peixe assado com legumes, arroz branco e salada. Pra quem quer fugir da carne.'},
-  {k:'massas',t:'Noite de massas',x:'Lasanha de forno e risoto de cogumelos, com salada e pão de alho.'}],
+ m31a:[{k:'galinhada',t:'Galinhada',x:'Arroz com coxa e sobrecoxa, açafrão e milho numa panela só.'},
+  {k:'bolonhesa',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'}],
+ m31n:[{k:'churras',t:'Churrasco da virada',x:'Picanha e linguiça no espeto giratório, lentilha pra dar sorte, salpicão, arroz, farofa e sagu de vinho com creme.'}],
  m01b:CAFE,
+ m01a:[{k:'bolonhesa',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'},
+  {k:'strogonoff',t:'Strogonoff de frango',x:'Frango em cubos, creme de leite, champignon e um toque de ketchup, com arroz e batata palha.'}],
  m01j:[{k:'smash',t:'Smash burger na chapa',x:'Carne bem prensada, cheddar e bacon. Cada um monta o seu.'},
-  {k:'cachorro',t:'Cachorro-quente',x:'Salsicha no molho, pão, batata palha, milho e ervilha. Cada um monta o seu.'},
-  {k:'bolonhesa',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'},
-  {k:'pizza',t:'Pizza caseira',x:'Massa pronta, molho e cada um escolhe a cobertura. Forno da casa.'},
-  {k:'strogonoff',t:'Strogonoff',x:'De carne ou de frango, com arroz e batata palha.'},
-  {k:'tele01',t:'Tele-entrega',x:'Dia 1º muita coisa fecha: vale ver antes o que tá abrindo.',f:1}],
+  {k:'cachorro',t:'Cachorro-quente',x:'Salsicha no molho, pão, batata palha, milho e ervilha. Cada um monta o seu.'}],
  m02c:CAFE,
- m02a:[{k:'marfora',t:'Frutos do mar fora',x:'Folga da cozinha: almoço num restaurante perto da praia.',f:1},
-  {k:'galinhada',t:'Galinhada',x:'Arroz com frango, açafrão e milho numa panela só.'},
-  {k:'bolonhesa',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'},
-  {k:'peixe',t:'Peixe na brasa',x:'Tainha ou anchova na churrasqueira, pirão, arroz e salada.'},
-  {k:'xis2',t:'Xis na beira-mar',x:'Almoço rápido fora e tarde livre na praia.',f:1}],
- m02j:[{k:'despedida',t:'Churras de despedida',x:'Coração, asinha, queijo coalho e pão de alho, depois do pôr do sol na serra.'},
-  {k:'cachorro',t:'Cachorro-quente',x:'Salsicha no molho, pão, batata palha, milho e ervilha. Cada um monta o seu.'},
-  {k:'bolonhesa',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'},
-  {k:'petiscos',t:'Noite de petiscos',x:'Tábua de frios, bolinho, pastelzinho e caipirinha na beira da piscina.'},
-  {k:'pizza2',t:'Pizza caseira',x:'Massa pronta e cada um faz a sua no forno da casa.'},
-  {k:'fora2',t:'Jantar fora',x:'Última noite num restaurante da cidade, sem louça pra lavar.',f:1}],
+ m02a:[{k:'strogonoff',t:'Strogonoff de frango',x:'Frango em cubos, creme de leite, champignon e um toque de ketchup, com arroz e batata palha.'},
+  {k:'marfora',t:'Frutos do mar fora',x:'Folga da cozinha: almoço num restaurante perto da praia.',f:1}],
+ m02j:[{k:'cachorro',t:'Cachorro-quente',x:'Salsicha no molho, pão, batata palha, milho e ervilha. Cada um monta o seu.'},
+  {k:'despedida',t:'Churras de despedida',x:'Coração, asinha, queijo coalho e pão de alho, depois do pôr do sol na serra. Se escolherem, tem que acrescentar as carnes no Mercado.'}],
  m03c:[{k:'reforcado',t:'Café da manhã',x:'Pão da padaria, ovos mexidos, frios, frutas e café passado. Último dia: aproveita o que sobrou antes do checkout.'}]};
 function mview(m){const o=msel(m);return {...m,t:o.t,x:o.x,f:o.f}}
 function msel(m){const o=MO[m.id]||[];const d=S.menu[m.id];return o.find(x=>d&&x.k===d.k)||o[0]||{t:m.t,x:m.x}}
@@ -813,18 +793,20 @@ let mOpen=null;
 const DR=[
  ['A virada','Espumante bem gelado, uma garrafa por pessoa, e 12 uvas pra cada um à meia-noite.'],
  ['Caipirinha','Cachaça, limão taiti, açúcar e gelo picado. Versão de vodka pra quem preferir.'],
+ ['Aperol spritz','Aperol, espumante e água com gás, com gelo e uma rodela de laranja. Taça de vinho.'],
  ['Gin tônica','Gin, tônica, limão-siciliano e rodela de pepino. Taça grande, muito gelo.'],
  ['Cerveja','Cerca de 180 latas pra quatro dias de calor. Cooler sempre abastecido.'],
  ['Vinho','Tinto pro churrasco da virada e um suave pro sagu.'],
  ['Prontos pra beber','Beats e Xeque Mate no cooler, pra quem não quer preparar nada.'],
  ['Sem álcool','Suco de uva integral, água com gás e limão, refri e água de coco. A Anthonella agradece.']];
 const G=[
- ['Churrasco',[['Picanha','3 kg'],['Fraldinha ou maminha','2 kg'],['Linguiça campeira','2 kg'],['Coração de frango','1 kg'],['Asinha de frango','1,5 kg'],['Queijo coalho','2 pacotes'],['Pão de alho','3 pacotes'],['Carvão','3 sacos de 5 kg'],['Sal grosso','1 kg']]],
- ['Ceia da virada',[['Lentilha','1 kg'],['Peito de frango pro salpicão','1,5 kg'],['Maionese','1 pote grande'],['Batata palha','2 pacotes'],['Uva-passa (opcional e polêmica)','1 pacote'],['Farofa pronta','2 pacotes'],['Uvas pra meia-noite','1,5 kg'],['Sagu','500 g'],['Vinho tinto suave pro sagu','1 garrafa'],['Creme de leite','4 caixinhas']]],
- ['Café da manhã',[['Pão francês','comprar fresco todo dia'],['Ovos','4 dúzias'],['Café','1 kg'],['Leite','6 L'],['Leite vegetal','2 L'],['Queijo fatiado','1 kg'],['Presunto ou peito de peru','600 g'],['Manteiga','2 potes'],['Requeijão','2 potes'],['Doce de leite','1 pote'],['Iogurte','8 unidades'],['Farinha e fermento pra panqueca','1 de cada']]],
- ['Hortifrúti',[['Melancia','2'],['Abacaxi','2'],['Banana','2 pencas'],['Limão taiti','3 kg'],['Limão-siciliano','6'],['Tomate','2 kg'],['Cebola','2 kg'],['Alho','300 g'],['Alface e rúcula','4 maços'],['Pepino','4'],['Cenoura','1 kg'],['Batata','2 kg']]],
- ['Mercearia',[['Arroz','5 kg'],['Carne moída pro carreteiro','1,5 kg'],['Massa','1 kg'],['Óleo, azeite, sal e açúcar','1 de cada'],['Ketchup, mostarda e molhos','1 de cada'],['Carne moída pro smash','2 kg'],['Pão de hambúrguer','20'],['Cheddar fatiado','2 pacotes'],['Bacon','1 kg'],['Pão de forma','3 pacotes'],['Salgadinhos e amendoim','8 pacotes']]],
- ['Bebidas',[['Espumante','8 garrafas'],['Cerveja','15 fardos de lata'],['Cachaça','2 garrafas'],['Gin','2 garrafas'],['Água tônica','12 latas'],['Vinho tinto','3 garrafas'],['Refrigerante','8 de 2 L'],['Água mineral','6 galões de 5 L'],['Água de coco','6 L'],['Suco de uva integral','4 L'],['Energético','6 latas'],['Beats','24 unidades'],['Xeque Mate','24 unidades'],['Gelo','10 sacos, repor todo dia']]],
+ ['Churrasco',[['Picanha','2,5 kg'],['Linguiça campeira','1,5 kg'],['Queijo coalho','1 pacote'],['Pão de alho','2 pacotes'],['Carvão','2 sacos de 5 kg'],['Sal grosso','1 kg']]],
+ ['Ceia da virada',[['Lentilha','1 kg'],['Peito de frango pro salpicão','1,5 kg'],['Maionese','1 pote grande'],['Uva-passa (opcional e polêmica)','1 pacote'],['Farofa pronta','2 pacotes'],['Uvas pra meia-noite','1,5 kg'],['Sagu','500 g'],['Vinho tinto suave pro sagu','1 garrafa'],['Creme de leite','4 caixinhas']]],
+ ['Pratos',[['Carne moída pro carreteiro','1,5 kg'],['Coxa e sobrecoxa pra galinhada','2,5 kg'],['Açafrão-da-terra','1 pote'],['Macarrão','1,5 kg'],['Carne moída pra bolonhesa','1,5 kg'],['Molho de tomate','8 caixinhas'],['Queijo ralado','3 pacotes'],['Carne moída pro smash','2 kg'],['Pão de hambúrguer','20'],['Cheddar fatiado','2 pacotes'],['Bacon','1 kg'],['Peito de frango pro strogonoff','2 kg'],['Creme de leite pro strogonoff','4 caixinhas'],['Champignon','2 vidros'],['Salsicha','2 kg'],['Pão de cachorro-quente','30'],['Milho e ervilha','4 latas'],['Batata palha','6 pacotes']]],
+ ['Café da manhã',[['Pão francês','comprar fresco todo dia'],['Ovos','4 dúzias'],['Café','1 kg'],['Leite','8 L'],['Leite vegetal','2 L'],['Queijo fatiado','1,2 kg'],['Presunto ou peito de peru','800 g'],['Manteiga','2 potes'],['Requeijão','2 potes'],['Doce de leite','1 pote'],['Iogurte','8 unidades']]],
+ ['Hortifrúti',[['Melancia','2'],['Abacaxi','2'],['Banana','2 pencas'],['Limão taiti','3 kg'],['Limão-siciliano','6'],['Laranja pro Aperol','1 kg'],['Tomate','2 kg'],['Cebola','3 kg'],['Alho','400 g'],['Cheiro-verde','3 maços'],['Alface e rúcula','4 maços'],['Pepino','4'],['Cenoura','1 kg'],['Batata','2 kg']]],
+ ['Mercearia',[['Arroz','5 kg'],['Óleo, azeite, sal e açúcar','1 de cada'],['Ketchup, mostarda e molhos','1 de cada'],['Pão de forma','2 pacotes'],['Salgadinhos e amendoim','8 pacotes']]],
+ ['Bebidas',[['Espumante','10 garrafas'],['Aperol','2 garrafas'],['Água com gás','12 latas'],['Cerveja','15 fardos de lata'],['Cachaça','2 garrafas'],['Gin','2 garrafas'],['Água tônica','12 latas'],['Vinho tinto','3 garrafas'],['Refrigerante','8 de 2 L'],['Água mineral','6 galões de 5 L'],['Água de coco','6 L'],['Suco de uva integral','4 L'],['Energético','6 latas'],['Beats','24 unidades'],['Xeque Mate','24 unidades'],['Gelo','10 sacos, repor todo dia']]],
  ['Casa e limpeza',[['Papel higiênico','24 rolos'],['Papel-toalha','4 rolos'],['Detergente','2'],['Esponja','4'],['Saco de lixo','2 rolos'],['Guardanapo','2 pacotes'],['Copos de plástico duro pra piscina','16'],['Papel-alumínio e filme','1 de cada'],['Acendedor e fósforo','1 de cada']]],
  ['Pra Anthonella',[['Suco de caixinha','10'],['Iogurte infantil','8'],['Biscoito','3 pacotes'],['Picolé','1 caixa'],['Gelatina','4 caixas']]]];
 const GCATS=[...G.map(g=>g[0]),'Outros'];
