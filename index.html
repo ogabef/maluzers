@@ -421,6 +421,13 @@ body.locked .cbtn,body.locked .cfab,body.locked .chat{display:none!important}
 .seg button{border:0;background:none;border-radius:7px;padding:7px 12px;min-height:38px;cursor:pointer;font-size:14px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:650;box-shadow:0 1px 2px #0000001a}
 .gcols{columns:3 320px;column-gap:14px}
+.gpp .ph h2{display:flex;align-items:center;gap:10px}
+.gpp .ph h2 .nm{color:light-dark(var(--c),color-mix(in srgb,var(--c) 55%,#fff))}
+.gpp .ph .gps{color:var(--mute);font-size:13px;font-weight:400}
+.gpp.free .ph h2 .av{background:var(--soft);color:var(--mute);border:1px dashed var(--line)}
+@media(max-width:560px){.seg{display:flex;width:100%}.seg button{flex:1 1 auto;white-space:nowrap}}
+.gnone{display:flex;flex-wrap:wrap;gap:8px 14px}
+.gnone>span{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:light-dark(var(--c),color-mix(in srgb,var(--c) 55%,#fff))}
 .gcols>.p{break-inside:avoid;margin-bottom:14px;gap:6px}
 .gcols .ph small{color:var(--mute);font-weight:400;font-size:13px}
 .gi{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);min-height:50px;padding:2px 0}
@@ -754,7 +761,7 @@ button.tag .avs .av{box-shadow:0 0 0 2px var(--accs)}
     <article class="p kpi c3"><span class="kl">Comprados</span><span class="big" id="k-gok"></span></article>
     <article class="p kpi c3"><span class="kl">Com você</span><span class="big" id="k-gme"></span></article>
     <div class="gtool c12">
-      <div class="seg" role="group" aria-label="Filtrar lista" id="gseg"><button data-act="gf" data-f="all" aria-pressed="true">Tudo</button><button data-act="gf" data-f="free" aria-pressed="false">Sem dono</button><button data-act="gf" data-f="mine" aria-pressed="false">Comigo</button><button data-act="gf" data-f="todo" aria-pressed="false">Falta comprar</button></div>
+      <div class="seg" role="group" aria-label="Filtrar lista" id="gseg"><button data-act="gf" data-f="all" aria-pressed="true">Tudo</button><button data-act="gf" data-f="free" aria-pressed="false">Sem dono</button><button data-act="gf" data-f="mine" aria-pressed="false">Comigo</button><button data-act="gf" data-f="todo" aria-pressed="false">Falta comprar</button><button data-act="gf" data-f="pp" aria-pressed="false">Por pessoa</button></div>
       <button class="btn sm" data-act="gcopy">Copiar minha lista</button>
     </div>
     <p class="glg c12"><span><i class="lgl">Eu levo</i><span>põe o item <b>na sua lista</b> pra você comprar</span></span><span><i class="lgc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>o quadrado é pra quando você <b>já comprou</b> (se o item não tem dono, vira seu)</span></span></p>
@@ -1291,6 +1298,17 @@ document.getElementById('avfile').addEventListener('change',async e=>{const f=e.
   else if(e.key==='Enter'){e.preventDefault();crSave()}},true)})();
 function rGroc(){const all=gitems();const own=all.filter(x=>x.who).length,okn=all.filter(x=>x.ok).length,mine=all.filter(x=>me&&x.ws.includes(me)).length;
  $('#k-gall').textContent=all.length;$('#k-gown').innerHTML=`${own}<small>${all.length-own} sem dono</small>`;$('#k-gok').innerHTML=`${okn}<small>${Math.round(okn/(all.length||1)*100)}%</small>`;$('#k-gme').textContent=me?mine:'–';
+ if(gf==='pp'){const ci=x=>GCATS.indexOf(x.c);const ord=me?[me,...P.map(p=>p.id).filter(i=>i!==me)]:P.map(p=>p.id);
+  const hd='<div class="ghd" aria-hidden="true"><span>Comprou?</span><span>Quem leva</span></div>';
+  const card=(cls,sty,head,items,empty)=>`<article class="p gpp${cls}"${sty}><div class="ph"><h2>${head}</h2></div>${items.length?hd+`<div>${items.sort((a,b)=>ci(a)-ci(b)).map(gi).join('')}</div>`:`<p class="sub">${empty}</p>`}</article>`;
+  const free=all.filter(x=>!x.ws.length);
+  const cnt=id=>all.filter(x=>x.ws.includes(id)).length;
+  const withIt=ord.filter(id=>id===me||cnt(id)).sort((a,b)=>(b===me)-(a===me)||cnt(b)-cnt(a)),none=ord.filter(id=>id!==me&&!cnt(id));
+  $('#glist').innerHTML=withIt.map(id=>{const p=PM[id],it=all.filter(x=>x.ws.includes(id)),okc=it.filter(x=>x.ok).length;
+   return card('',` style="--c:${p.c}"`,`${av(id)}<span><span class="nm">${esc(id===me?p.n+' (você)':p.n)}</span> <small class="gps">${it.length?plural(it.length,'item','itens')+(okc?` · ${okc} comprado${okc>1?'s':''}`:''):''}</small></span>`,it,id===me?'Nada com você ainda. Toque em “Eu levo” nos itens que vai comprar.':'Nada marcado ainda.')}).join('')
+   +(none.length?`<article class="p gpp"><div class="ph"><h2>Ainda não pegaram nada <small class="gps">${none.length}</small></h2></div><div class="gnone">${none.map(id=>`<span style="--c:${PM[id].c}">${av(id,'sm')}${esc(PM[id].n)}</span>`).join('')}</div></article>`:'')
+   +card(' free','',`<span class="av">?</span><span>Ainda sem dono <small class="gps">${plural(free.length,'item','itens')}</small></span>`,free,'Tudo tem dono.');
+  $$('#gseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===gf));$('#n-groc').textContent=own+'/'+all.length;return}
  const f=all.filter(x=>gf==='all'||(gf==='free'&&!x.who)||(gf==='mine'&&!!me&&x.ws.includes(me))||(gf==='todo'&&!x.ok));
  $('#glist').innerHTML=GCATS.map(c=>{const r=f.filter(x=>x.c===c);return r.length?`<article class="p"><div class="ph"><h2>${esc(c)} <small>${r.length}</small></h2></div><div class="ghd" aria-hidden="true"><span>Comprou?</span><span>Quem leva</span></div><div>${r.map(gi).join('')}</div></article>`:''}).join('')||`<article class="p"><p class="empty">${gf==='mine'?(me?'Nada com você ainda. Toque em “Eu levo” nos itens que vai comprar.':'Escolha quem é você pra ver sua lista.'):'Nada nesse filtro.'}</p></article>`;
  $$('#gseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===gf));
