@@ -394,6 +394,8 @@ button.tag{cursor:pointer;background:var(--accs);color:var(--acc)}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
 .mwrap{position:relative}
 .mt{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;background:linear-gradient(160deg,var(--a),var(--b));color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;text-decoration:none;isolation:isolate}
+.mt.lt::after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#000a);z-index:-1}
+.mt.lt .kd{background:#0000004d}
 .mt .disc{position:absolute;right:-30%;top:-24%;width:94%;z-index:-1}
 .mt .kd{font-size:13px;font-weight:620;background:#0000002e;border-radius:6px;padding:3px 8px;align-self:flex-start;margin-bottom:auto}
 .mt b{font-size:21px;font-weight:720;line-height:1.1;overflow-wrap:anywhere}
@@ -887,7 +889,13 @@ function balances(L){const bal={};P.forEach(p=>bal[p.id]=0);L.forEach(x=>{bal[x.
 function settle(bal){const cr=[],de=[];for(const k in bal){if(bal[k]>0)cr.push([k,bal[k]]);else if(bal[k]<0)de.push([k,-bal[k]])}cr.sort((a,b)=>b[1]-a[1]);de.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;while(i<de.length&&j<cr.length){const v=Math.min(de[i][1],cr[j][1]);if(v>0)out.push({f:de[i][0],t:cr[j][0],v});de[i][1]-=v;cr[j][1]-=v;if(!de[i][1])i++;if(!cr[j][1])j++}return out}
 function cooks(mid){const ck=Object.values(S.cook);return P.filter(p=>ck.some(c=>c.m===mid&&c.p===p.id)).map(p=>p.id)}
 function songs(){const V=Object.values(S.vote);return Object.entries(S.song).map(([id,o])=>({id,...o,v:P.filter(p=>V.some(x=>x.s===id&&x.p===p.id)).map(p=>p.id)})).filter(x=>x.t).sort((a,b)=>b.v.length-a.v.length||(a.at||0)-(b.at||0))}
-function links(){return Object.entries(S.music).map(([id,o])=>({id,...o})).filter(x=>typeof x.u==='string'&&x.u.startsWith('https://')).sort((a,b)=>(a.at||0)-(b.at||0))}
+// Links fixos do grupo (vêm do código, não do banco: ninguém apaga sem querer).
+const FIXL=[
+ {id:'fx-maluzers',t:'Maluzers 2027',u:'https://open.spotify.com/playlist/3CDmExmlveXuUmDQQGj4Oa',who:'raffa',fx:1,g:['#6ff0fb','#e872f3','#72f55c']},
+ {id:'fx-piscina',t:'Piscina 🤽‍♀️',u:'https://open.spotify.com/playlist/6Yof4ghGEdqrvSyxCq3xKb',who:'raffa',fx:1,g:['#d932e2','#f2923d','#2a4ff2']},
+ {id:'fx-jam',t:'Jam do grupo',u:'https://spotify.link/GiyaHS2ZR8b',fx:1,g:['#1ed760','#138a3e','#0a3a1c']}];
+function links(){const db=Object.entries(S.music).map(([id,o])=>({id,...o})).filter(x=>typeof x.u==='string'&&x.u.startsWith('https://')&&!FIXL.some(f=>f.u===x.u)).sort((a,b)=>(a.at||0)-(b.at||0));return [...FIXL,...db]}
+function mstyle(x){if(x.g)return `--a:${x.g[0]};--b:${x.g[2]};background:linear-gradient(180deg,${x.g.join(',')})`;const c=MCOL[hash(x.t+x.u)%MCOL.length];return `--a:${c[0]};--b:${c[1]}`}
 function kind(u){if(/spotify\.link|open\.spotify\.com\/(socialsession|jam)/i.test(u))return 'Jam do Spotify';if(/open\.spotify\.com\/(intl-[a-z]+\/)?playlist/i.test(u))return 'Playlist do Spotify';if(/spotify/i.test(u))return 'Spotify';if(/youtu/i.test(u))return 'YouTube';if(/deezer/i.test(u))return 'Deezer';if(/music\.apple/i.test(u))return 'Apple Music';return 'Link'}
 
 function count(){const n=new Date(),ci=new Date(2026,11,30,14),ny=new Date(2027,0,1),co=new Date(2027,0,3,11);let t;
@@ -1044,7 +1052,7 @@ const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;ret
 const DISC='<svg class="disc" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#00000030"/><circle cx="100" cy="100" r="80" fill="none" stroke="#ffffff20" stroke-width="1.2"/><circle cx="100" cy="100" r="64" fill="none" stroke="#ffffff1a" stroke-width="1.2"/><circle cx="100" cy="100" r="48" fill="none" stroke="#ffffff20" stroke-width="1.2"/><circle cx="100" cy="100" r="26" fill="#ffffffd0"/><circle cx="100" cy="100" r="4" fill="#00000066"/></svg>';
 function rMusic(){const L=links();
  const ghosts=['Playlist oficial da viagem','Jam da piscina','Esquenta da virada'].filter(g=>!L.some(x=>slug(x.t)===slug(g))).slice(0,Math.max(0,3-L.length));
- $('#mgrid').innerHTML=L.map(x=>{const c=MCOL[hash(x.t+x.u)%MCOL.length];return `<div class="mwrap"><a class="mt" href="${esc(x.u)}" target="_blank" rel="noopener" style="--a:${c[0]};--b:${c[1]}">${DISC}<span class="kd">${esc(kind(x.u))}</span><b>${esc(x.t||'Sem nome')}</b><small>${PM[x.who]?'por '+esc(PM[x.who].n):''}</small></a>${x.who===me?`<button class="x" data-act="mdel" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</div>`}).join('')+ghosts.map(g=>`<button class="mt ghost" data-act="mghost" data-t="${esc(g)}"><span class="kd">vaga aberta</span><b>${esc(g)}</b><small>Toque pra colar o link</small></button>`).join('');
+ $('#mgrid').innerHTML=L.map(x=>{return `<div class="mwrap"><a class="mt${x.g?' lt':''}" href="${esc(x.u)}" target="_blank" rel="noopener" style="${mstyle(x)}">${DISC}<span class="kd">${esc(kind(x.u))}</span><b>${esc(x.t||'Sem nome')}</b><small>${PM[x.who]?'por '+esc(PM[x.who].n):''}</small></a>${x.who===me&&!x.fx?`<button class="x" data-act="mdel" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</div>`}).join('')+ghosts.map(g=>`<button class="mt ghost" data-act="mghost" data-t="${esc(g)}"><span class="kd">vaga aberta</span><b>${esc(g)}</b><small>Toque pra colar o link</small></button>`).join('');
  const L2=songs();
  rFab(L,L2);
  $('#songs').innerHTML=L2.length?L2.map((x,i)=>{const mine=me&&x.v.includes(me);const lead=i===0&&x.v.length>0;
@@ -1125,7 +1133,7 @@ function pDetail(id){const d=pdata(id),p=PM[id],self=id===me,G=me==='gabe',today
 let raf=0;
 function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}
 function rFab(L,L2){const lead=L2.find(x=>x.v.length);
- $('#fabl').innerHTML=(L.length?L.map(x=>{const c=MCOL[hash(x.t+x.u)%MCOL.length];return `<a class="fl" href="${esc(x.u)}" target="_blank" rel="noopener"><i style="--a:${c[0]};--b:${c[1]}"></i><span class="grow"><b>${esc(x.t||'Sem nome')}</b><small>${esc(kind(x.u))}${PM[x.who]?' · '+esc(PM[x.who].n):''}</small></span></a>`}).join(''):'<p class="sub">Nenhuma playlist ainda. Cola o link da jam ou da playlist do grupo.</p>')+(lead?`<a class="fmid" href="#trilha" style="display:block;color:inherit;text-decoration:none;margin-top:10px"><small>Na frente pra meia-noite</small><b>${esc(lead.t)}</b></a>`:'')}
+ $('#fabl').innerHTML=(L.length?L.map(x=>{return `<a class="fl" href="${esc(x.u)}" target="_blank" rel="noopener"><i style="${mstyle(x)}"></i><span class="grow"><b>${esc(x.t||'Sem nome')}</b><small>${esc(kind(x.u))}${PM[x.who]?' · '+esc(PM[x.who].n):''}</small></span></a>`}).join(''):'<p class="sub">Nenhuma playlist ainda. Cola o link da jam ou da playlist do grupo.</p>')+(lead?`<a class="fmid" href="#trilha" style="display:block;color:inherit;text-decoration:none;margin-top:10px"><small>Na frente pra meia-noite</small><b>${esc(lead.t)}</b></a>`:'')}
 function rAlerts(){const today=sod(new Date());let pay=false;
  if(me==='gabe')pay=PAYERS.some(p=>INST.some((_,i)=>ps(p.id,i)===1));
  else if(me){const i=nextDue(me);pay=i>=0&&(DUE[i]-today)/864e5<=7}
