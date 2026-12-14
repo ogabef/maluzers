@@ -442,7 +442,7 @@ body.locked .cbtn,body.locked .cfab,body.locked .chat{display:none!important}
 .gi{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);min-height:50px;padding:2px 0}
 .ck{flex:none;width:38px;height:38px;display:grid;place-items:center;border:0;background:none;cursor:pointer;padding:0}
 .ck svg{width:22px;height:22px;border:1.5px solid var(--line);border-radius:6px;color:transparent;padding:1px;background:var(--panel)}
-.gi.ok .ck svg{background:var(--pos);border-color:var(--pos);color:#fff}
+.gi.ok .ck svg,.gi .ck.on svg{background:var(--pos);border-color:var(--pos);color:#fff}
 .gt{flex:1;display:grid;line-height:1.3;font-size:15px}
 .gt small{color:var(--mute);font-size:13px}
 .gi.ok .gt{color:var(--mute);text-decoration:line-through}
@@ -609,6 +609,8 @@ button.tag{cursor:pointer;background:var(--accs);color:var(--acc)}
 .gpl2{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border-radius:999px;padding:2px 9px 2px 2px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
 .gpl2 .av{width:24px;height:24px;border-radius:999px;font-size:11px}
 .gpl2.me{background:var(--accs);color:var(--acc)}
+.gpl2 .gok{display:grid;place-items:center;width:16px;height:16px;border-radius:99px;background:var(--pos);color:#fff;margin-left:-1px}
+.gpl2 .gok svg{width:11px;height:11px}
 .gi .claim svg{width:14px;height:14px;margin-right:3px}
 .gi .claim.on{border-style:solid;border-color:var(--acc);background:var(--accs);color:var(--acc);font-weight:620}
 .qty button:disabled{opacity:.3;cursor:default;background:none}
@@ -790,7 +792,7 @@ button.tag .avs .av{box-shadow:0 0 0 2px var(--accs)}
       <div class="seg" role="group" aria-label="Filtrar lista" id="gseg"><button data-act="gf" data-f="all" aria-pressed="true">Tudo</button><button data-act="gf" data-f="free" aria-pressed="false">Falta pegar</button><button data-act="gf" data-f="mine" aria-pressed="false">Comigo</button><button data-act="gf" data-f="todo" aria-pressed="false">Falta comprar</button><button data-act="gf" data-f="pp" aria-pressed="false">Por pessoa</button></div>
       <button class="btn sm" data-act="gcopy">Copiar minha lista</button>
     </div>
-    <p class="glg c12"><span><i class="lgl">Eu levo</i><span>põe o item <b>na sua lista</b> pra você comprar</span></span><span><i class="lgc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>o quadrado é pra quando você <b>já comprou</b> (se o item não tem dono, vira seu)</span></span></p>
+    <p class="glg c12"><span><i class="lgl">Eu levo</i><span>põe o item <b>na sua lista</b> pra você comprar</span></span><span><i class="lgc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>o quadrado é pra quando você <b>já comprou</b> a sua parte (se o item não tem dono, vira seu)</span></span></p>
   </div>
   <div class="gcols" id="glist"></div>
   <article class="p"><div class="ph"><h2>Faltou alguma coisa?</h2></div>
@@ -1128,7 +1130,10 @@ function gmk(id,c,t,q,o){const ws=(Array.isArray(o.ws)?o.ws:(o.who?[o.who]:[])).
   parts={};ws.forEach(i=>parts[i]=def.includes(i)?W[i]:Math.round(share*100)/100);left=Math.round((nq-ws.reduce((a,i)=>a+parts[i],0))*100)/100}
  // Recomendado é a sugestão da lista; total é a soma do que cada um pegou.
  const rec=p?p.n:null,tot=parts?r2(ws.reduce((a,i)=>a+parts[i],0)):0;left=p?r2(rec-tot):null;
- return {id,c,t,q:p?fq(rec,p.u):q,q0:q,u:p?p.u:'',st:p?p.st:0,nq:rec,rec,tot,ws,who:ws[0]||null,ok:!!o.ok,parts,left}}
+ // Comprado é por pessoa. Dados antigos (ok no item todo) valem pra todos que levam.
+ const okw={};ws.forEach(i=>{if(o.okw&&typeof o.okw==='object'?o.okw[i]:o.ok)okw[i]=true});
+ const ok=ws.length?ws.every(i=>okw[i])&&!(left>0):!!o.ok;
+ return {id,c,t,q:p?fq(rec,p.u):q,q0:q,u:p?p.u:'',st:p?p.st:0,nq:rec,rec,tot,ws,who:ws[0]||null,ok,okw,parts,left}}
 // Pendente: ninguém pegou, ou quem pegou só levou parte.
 const gpend=x=>!x.ws.length||x.left>0;
 let gEdit=null;
@@ -1269,11 +1274,12 @@ function gi(x){const mine=!!me&&x.ws.includes(me),n=x.ws.length,id=esc(x.id);
  else stat=`<span>${esc(x.q)}</span>`;
  if(x.ok&&!n)stat+=`<em class="snd">comprado, sem dono</em>`;
  // Pílulas: foto + quantidade de cada um
- const pills=x.ws.map(i=>`<span class="gpl2${i===me?' me':''}" title="${esc(PM[i].n)}${x.parts?': '+esc(fq(x.parts[i],x.u)):''}">${av(i,'sm')}${x.parts?`<b>${esc(fq(x.parts[i],''))}</b>`:''}</span>`).join('');
+ const pills=x.ws.map(i=>`<span class="gpl2${i===me?' me':''}${x.okw[i]?' ok':''}" title="${esc(PM[i].n)}${x.parts?': '+esc(fq(x.parts[i],x.u)):''}${x.okw[i]?' · já comprou':''}">${av(i,'sm')}${x.parts?`<b>${esc(fq(x.parts[i],''))}</b>`:''}${x.okw[i]?`<i class="gok" aria-label="comprado">${CHK}</i>`:''}</span>`).join('');
+ const cko=mine?!!x.okw[me]:x.ok,ckl=mine&&n>1?'Já comprei a minha parte':'Já comprei';
  // Controles: sua quantidade + Eu levo
  const step=x.st?`<span class="qty${mine?' mine':''}" title="Quanto você leva"><button data-act="gme" data-id="${id}" data-d="-1" aria-label="Levar menos ${esc(x.t)}"${mine?'':' disabled'}>−</button><b aria-label="Você leva ${esc(fq(my,x.u))}">${esc(fq(my,''))}</b><button data-act="gme" data-id="${id}" data-d="1" aria-label="Levar mais ${esc(x.t)}">+</button></span>`:'';
  const take=`<button class="claim${mine?' on':''}" data-act="gwho" data-id="${id}" aria-pressed="${mine}" title="${mine?'Toque pra sair':x.st&&x.left>0?'Pega o que falta':'Pôr na sua lista'}">${mine?CHK+'Eu levo':'Eu levo'}</button>`;
- return `<div class="gi${x.ok?' ok':''}"><button class="ck" data-act="gok" data-id="${id}" role="checkbox" aria-checked="${x.ok}" aria-label="Já comprei: ${esc(x.t)}" title="${x.ok?'Comprado. Toque pra desmarcar':'Já comprei'}">${CHK}</button><span class="gt">${esc(x.t)}<small class="gst">${stat}</small></span>${n?`<span class="gps2">${pills}</span>`:''}<span class="gct">${step}${take}</span><button class="x" data-act="ghide" data-id="${id}" aria-label="Tirar da lista: ${esc(x.t)}">×</button></div>`}
+ return `<div class="gi${x.ok?' ok':''}"><button class="ck${cko?' on':''}" data-act="gok" data-id="${id}" role="checkbox" aria-checked="${cko}" aria-label="${ckl}: ${esc(x.t)}" title="${cko?'Comprado. Toque pra desmarcar':ckl}">${CHK}</button><span class="gt">${esc(x.t)}<small class="gst">${stat}</small></span>${n?`<span class="gps2">${pills}</span>`:''}<span class="gct">${step}${take}</span><button class="x" data-act="ghide" data-id="${id}" aria-label="Tirar da lista: ${esc(x.t)}">×</button></div>`}
 let sugOpen=false;const SMQ=matchMedia('(max-width:1000px)');
 function clampSug(){const el=$('#bsug'),bt=$('#bmore');if(!el||!bt||!el.offsetParent)return;const kids=[...el.children];
  const free=()=>{el.style.maxHeight='';el.classList.remove('clip');kids.forEach(k=>k.inert=false)};
@@ -1340,7 +1346,7 @@ function rGroc(){const all=gitems();const own=all.filter(x=>!gpend(x)).length,ok
   const free=all.filter(gpend);
   const cnt=id=>all.filter(x=>x.ws.includes(id)).length;
   const withIt=ord.filter(id=>id===me||cnt(id)).sort((a,b)=>(b===me)-(a===me)||cnt(b)-cnt(a)),none=ord.filter(id=>id!==me&&!cnt(id));
-  $('#glist').innerHTML=withIt.map(id=>{const p=PM[id],it=all.filter(x=>x.ws.includes(id)),okc=it.filter(x=>x.ok).length;
+  $('#glist').innerHTML=withIt.map(id=>{const p=PM[id],it=all.filter(x=>x.ws.includes(id)),okc=it.filter(x=>x.okw[id]).length;
    return card('',` style="--c:${p.c}"`,`${av(id)}<span><span class="nm">${esc(id===me?p.n+' (você)':p.n)}</span> <small class="gps">${it.length?plural(it.length,'item','itens')+(okc?` · ${okc} comprado${okc>1?'s':''}`:''):''}</small></span>`,it,id===me?'Nada com você ainda. Toque em “Eu levo” nos itens que vai comprar.':'Nada marcado ainda.')}).join('')
    +(none.length?`<article class="p gpp"><div class="ph"><h2>Ainda não pegaram nada <small class="gps">${none.length}</small></h2></div><div class="gnone">${none.map(id=>`<span style="--c:${PM[id].c}">${av(id,'sm')}${esc(PM[id].n)}</span>`).join('')}</div></article>`:'')
    +card(' free','',`<span class="av">?</span><span>Falta pegar <small class="gps">${plural(free.length,'item','itens')}</small></span>`,free,'Tudo tem dono.');
@@ -1351,7 +1357,8 @@ function rGroc(){const all=gitems();const own=all.filter(x=>!gpend(x)).length,ok
  $('#n-groc').textContent=own+'/'+all.length;
 }
 function gcur(id){return {...(S.groc[id]||{})}}
-function gSet(x,v){const c=gcur(x.id);let ws=x.ws.filter(i=>i!==me);if(v===null||v>0)ws=[...ws,me];
+function gOk(c,x,ws){const O={};ws.forEach(i=>{if(x.okw[i])O[i]=true});if(Object.keys(O).length)c.okw=O;else delete c.okw;c.ok=ws.length>0&&ws.every(i=>O[i]);if(!c.ok)delete c.okby}
+function gSet(x,v){const c=gcur(x.id);let ws=x.ws.filter(i=>i!==me);if(v===null||v>0)ws=[...ws,me];gOk(c,x,ws);
  if(x.st){const W={};ws.forEach(i=>W[i]=i===me?v:(x.parts?x.parts[i]:x.rec));if(ws.length)c.wq=W;else delete c.wq;delete c.n}
  c.ws=ws;delete c.who;return put('groc',x.id,c)}
 
@@ -1451,7 +1458,7 @@ function pDetail(id){const d=pdata(id),p=PM[id],self=id===me,G=me==='gabe',today
  const who=self?'você':p.n;
  const ex=`<span class="big">${sgn(d.bal)}<small>${d.bal>0?'recebe':d.bal<0?'deve':'zerado'}</small></span>${d.st.length?`<ul class="list">${d.st.map(x=>`<li>${av(x.f===id?x.t:x.f,'sm')}<span class="grow">${x.f===id?`${self?'Você paga':esc(p.n)+' paga'} pra ${esc(PM[x.t].n)}`:`${esc(PM[x.f].n)} paga pra ${esc(who)}`}</span><b class="num">${fm(x.v)}</b></li>`).join('')}</ul>`:''}<p class="sub">${d.spent.length?`Pagou ${plural(d.spent.length,'gasto','gastos')} do grupo, ${fm(d.spent.reduce((a,x)=>a+x.v,0))} no total.`:'Nenhum gasto lançado no nome.'}</p>`;
  const br=d.bring.length?`<ul class="list">${d.bring.map(x=>`<li><span class="grow">${esc(x.t)}</span></li>`).join('')}</ul>`:`<p class="empty">Nada anotado ainda.</p>`;
- const gr=d.groc.length?`<p class="sub">${d.groc.filter(x=>x.ok).length} de ${d.groc.length} comprados</p><ul class="list">${d.groc.map(x=>`<li><span style="color:${x.ok?'var(--pos)':'var(--line)'}">${CHK}</span><span class="grow" style="${x.ok?'text-decoration:line-through;color:var(--mute)':''}">${esc(x.t)}<small>${esc(x.parts?fq(x.parts[id],x.u):x.q)}</small></span></li>`).join('')}</ul>`:`<p class="empty">Nenhum item da lista ainda.</p>`;
+ const gr=d.groc.length?`<p class="sub">${d.groc.filter(x=>x.okw[id]).length} de ${d.groc.length} comprados</p><ul class="list">${d.groc.map(x=>`<li><span style="color:${x.okw[id]?'var(--pos)':'var(--line)'}">${CHK}</span><span class="grow" style="${x.okw[id]?'text-decoration:line-through;color:var(--mute)':''}">${esc(x.t)}<small>${esc(x.parts?fq(x.parts[id],x.u):x.q)}</small></span></li>`).join('')}</ul>`:`<p class="empty">Nenhum item da lista ainda.</p>`;
  const ml=d.meals.length?`<ul class="list">${d.meals.map(m=>`<li><span class="grow"><b style="font-weight:620">${esc(m.t)}</b><small>${esc(m.d)} · ${esc(m.k.toLowerCase())}</small></span></li>`).join('')}</ul>`:`<p class="empty">Não tá em nenhuma cozinha ainda.</p>`;
  const mu=(d.lk.length||d.mySongs.length||d.voted.length)?`<ul class="list">${d.lk.map(x=>`<li><span class="grow"><a href="${esc(x.u)}" target="_blank" rel="noopener" style="font-weight:620;text-decoration:none">${esc(x.t)}</a><small>${esc(kind(x.u))}</small></span></li>`).join('')}${d.mySongs.map(x=>`<li><span class="grow">${esc(x.t)}<small>sugeriu pra meia-noite · ${plural(x.v.length,'voto','votos')}</small></span></li>`).join('')}${d.voted.filter(x=>x.who!==id).map(x=>`<li><span class="grow">${esc(x.t)}<small>votou</small></span></li>`).join('')}</ul>`:`<p class="empty">Nenhum link nem música ainda.</p>`;
  return `<div class="bento">${idc}${card('c8','Pagamentos','pagamentos',pay)}${card('c4','Contas','contas',ex)}${card('c4','Itens que leva','levar',br)}${card('c4','Mercado','mercado',gr)}${card('c6','Cozinha','cardapio',ml)}${card('c6','Trilha','trilha',mu)}</div>`}
@@ -1521,13 +1528,16 @@ const H={
   const had=x.ws.includes(me),my=had&&x.parts?x.parts[me]:0,v=r2(my+d*x.st);if(v<0||(!had&&d<0))return;
   gSet(x,v).then(r=>{if(!r)return;if(!had)evt('groc',id);if(v<=0)toast('Você saiu desse item.',()=>put('groc',id,prev))})},
  gedit:()=>{},gdone:()=>{},gleave:b=>H.gwho(b),gp:b=>H.gme(b),gq:()=>{},
- gok:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c},x=gitems().find(y=>y.id===id);c.ok=!c.ok;
-  // Quem marca como comprado um item sem dono passa a levar o item.
-  const claim=c.ok&&x&&!x.ws.length;if(claim){c.ws=[me];delete c.who}
-  if(c.ok)c.okby=me;else delete c.okby;
-  put('groc',id,c).then(r=>{if(r&&claim)toast('Comprado e anotado na sua lista.',()=>put('groc',id,prev))})},
+ gok:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c},x=gitems().find(y=>y.id===id);if(!x)return;
+  // Sem dono: quem marca passa a levar e já fica como comprado.
+  if(!x.ws.length){c.ok=!c.ok;const claim=c.ok;if(claim){c.ws=[me];c.okw={[me]:true};c.okby=me;delete c.who}else{delete c.okw;delete c.okby}
+   put('groc',id,c).then(r=>{if(r&&claim)toast('Comprado e anotado na sua lista.',()=>put('groc',id,prev))});return}
+  // Com dono: cada um marca só a própria parte.
+  if(!x.ws.includes(me)){const nm=x.ws.map(i=>PM[i].n);toast(`Esse item tá com ${nm.length>1?nm.slice(0,-1).join(', ')+' e '+nm[nm.length-1]:nm[0]}. Quem leva marca a própria parte como comprada.`);return}
+  const O={...x.okw};if(O[me])delete O[me];else O[me]=true;x.okw=O;gOk(c,x,x.ws);if(c.ok)c.okby=me;
+  put('groc',id,c).then(r=>{if(r&&O[me]&&x.ws.length>1)toast(c.ok?'Sua parte tá comprada. Item completo!':'Sua parte tá marcada como comprada.')})},
  ghide:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c},x=gitems().find(y=>y.id===id);const oth=x?x.ws.filter(i=>i!==me):[];if(oth.length&&me!=='gabe'){toast(`${oth.map(i=>PM[i].n).join(' e ')} já ${oth.length>1?'levam':'leva'} esse item. Só dá pra tirar da lista depois que ninguém mais levar.`);return}c.hid=1;put('groc',id,c).then(r=>{if(r)toast('Item tirado da lista.',()=>put('groc',id,prev))})},
- gcopy:()=>{if(!me){pick();return}const m=gitems().filter(x=>x.ws.includes(me));if(!m.length){toast('Você ainda não pegou nenhum item da lista.');return}copy('Mercado · Réveillon Maluzers\n'+m.map(x=>`${x.ok?'[x]':'[ ]'} ${x.t} (${x.parts?`${fq(x.parts[me],x.u)}`:x.q})`).join('\n'),`Sua lista com ${m.length} itens foi copiada.`)},
+ gcopy:()=>{if(!me){pick();return}const m=gitems().filter(x=>x.ws.includes(me));if(!m.length){toast('Você ainda não pegou nenhum item da lista.');return}copy('Mercado · Réveillon Maluzers\n'+m.map(x=>`${x.okw[me]?'[x]':'[ ]'} ${x.t} (${x.parts?`${fq(x.parts[me],x.u)}`:x.q})`).join('\n'),`Sua lista com ${m.length} itens foi copiada.`)},
  ew:b=>{const p=b.dataset.p;ew.has(p)?ew.delete(p):ew.add(p);b.setAttribute('aria-pressed',ew.has(p));eprev()},
  eall:()=>{const all=ew.size===8;P.forEach(p=>all?ew.delete(p.id):ew.add(p.id));$$('#ewho .chip').forEach(c=>c.setAttribute('aria-pressed',ew.has(c.dataset.p)));eprev()},
  eset:b=>{if(!ok())return;const f=b.dataset.f,t=b.dataset.t,v=+b.dataset.v;const id=rid();put('exp',id,{d:'Acerto',v,p:f,w:[t],k:'a',at:Date.now(),by:me}).then(r=>{if(r)toast(`Registrado: ${PM[f].n} pagou ${fm(v)} pra ${PM[t].n}.`,()=>del('exp',id))})},
