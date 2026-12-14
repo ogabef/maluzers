@@ -44,6 +44,13 @@ h3{font-size:17px;font-weight:680;line-height:1.25}
 .sync i{width:7px;height:7px;border-radius:50%;background:#5c626c}
 .sync.on i{background:#4fd3a2}
 .main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1400px;width:100%}
+.lock{display:none;min-height:calc(100vh - 140px);place-items:center}
+body.locked .lock{display:grid}
+body.locked .main>.view,body.locked #nav,body.locked #tabbar,body.locked #fab,body.locked #fabm,body.locked #burger,body.locked #scrim{display:none!important}
+.lockc{max-width:420px;text-align:center;display:grid;justify-items:center;gap:12px;color:var(--ink)}
+.lockc svg{color:var(--acc)}
+.lockc h1{font-size:clamp(28px,4vw,38px);margin:0}
+.lockc p{color:var(--mute);margin:0 0 6px;line-height:1.5}
 .note{background:var(--accs);color:var(--ink);border-radius:10px;padding:10px 14px;font-size:15px;margin-bottom:18px}
 .note:empty{display:none}
 .burger,.tabbar,.fab{display:none}
@@ -478,6 +485,14 @@ button.tag .avs .av{box-shadow:0 0 0 2px var(--accs)}
 
 <main class="main">
 <div class="note" id="note" role="status"></div>
+<section class="lock" id="lock" aria-labelledby="lockh">
+  <div class="lockc">
+    <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+    <h1 id="lockh">Painel do grupo</h1>
+    <p>Pagamentos, itens, mercado, cardápio e contas só aparecem pra quem entra com o próprio nome e PIN.</p>
+    <button class="btn" data-act="pick">Entrar com meu PIN</button>
+  </div>
+</section>
 
 <section class="view" id="v-visao" aria-labelledby="h-visao">
   <div class="vh"><div><h1 id="h-visao">Visão geral</h1><p id="hello">Tudo da viagem num lugar só.</p></div></div>
@@ -1093,7 +1108,7 @@ function rAlerts(){const today=sod(new Date());let pay=false;
  else if(me){const i=nextDue(me);pay=i>=0&&(DUE[i]-today)/864e5<=7}
  const ex=!!me&&balances(exps())[me]<0;
  const d1=$('#tabbar a[href="#pagamentos"] i'),d2=$('#tabbar a[href="#contas"] i');if(d1)d1.hidden=!pay;if(d2)d2.hidden=!ex}
-function draw(){meBtn();rPay();rBring();rMeals();rGroc();rExp();rMusic();rOverview();rPeople();rAlerts();if(!$('#pk').hidden&&PK.step==='list')pkRender()}
+function draw(){document.body.classList.toggle('locked',!me);meBtn();rPay();rBring();rMeals();rGroc();rExp();rMusic();rOverview();rPeople();rAlerts();if(!$('#pk').hidden&&PK.step==='list')pkRender()}
 
 const H={
  pick:()=>pick(),
