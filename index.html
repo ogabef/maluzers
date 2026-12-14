@@ -1194,7 +1194,7 @@ const H={
  pkback:()=>{if(PK.change){$('#pk').hidden=true;return}pick()},
  pinforgot:b=>{const id=PK.pid;if(owner||(me==='gabe'&&valid('gabe'))){arm(b,'Resetar?',()=>del('pin',id).then(r=>{if(r){PK.step='create';PK.buf='';PK.msg='PIN resetado. Crie um novo.';pkRender()}}))}else{PK.msg=id==='gabe'?'Só o dono do painel reseta esse PIN.':'Peça pro Gabe resetar seu PIN na página Pessoas.';pkRender()}},
  mepage:()=>{if(!me){pick();return}location.hash='#pessoas'},
- pklater:()=>{$('#pk').hidden=true;PK.step='list';toast('Sem problema. Dá pra pôr sua foto quando quiser em “Minha visão”.',()=>{location.hash='#pessoas'},'Abrir')},
+ pklater:()=>{$('#pk').hidden=true;PK.step='list';if(location.hash!=='#visao')location.hash='#visao';toast('Sem problema. Dá pra pôr sua foto quando quiser em “Minha visão”.')},
  avpick:()=>{if(!ok())return;const i=$('#avfile');i.value='';i.click()},
  avdel:b=>{if(!ok())return;const id=b.dataset.p;if(id!==me&&me!=='gabe')return;const k='av-'+id,prev=S.info[k];if(!prev)return;del('info',k).then(r=>{if(r)toast(id===me?'Foto removida.':`Foto de ${PM[id].n} removida.`,()=>put('info',k,prev))})},
  pinchange:()=>{if(!me){pick();return}if(ro){toast('Seu acesso é só de leitura.');return}pinStart(me,true)},
