@@ -140,6 +140,9 @@ body.locked .main>.view,body.locked #nav,body.locked #tabbar,body.locked #fab,bo
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .row .field{flex:1 1 200px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
+#bsug.clip{overflow:hidden}
+.more{justify-self:start;background:none;border:0;color:var(--acc);font-weight:620;font-size:14px;padding:6px 2px;min-height:36px;cursor:pointer}
+.more:hover{text-decoration:underline}
 .chip{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:5px 12px 5px 6px;border-radius:7px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:14px}
 .chip:hover{border-color:var(--acc)}
 .chip.on{background:var(--soft);color:var(--mute)}
@@ -597,7 +600,7 @@ button.tag .avs .av{box-shadow:0 0 0 2px var(--accs)}
     <article class="p c12">
       <form class="row" id="bform" autocomplete="off"><input class="field" id="bt" maxlength="80" placeholder="Eu levo…" aria-label="O que você vai levar"><button class="btn pri" type="submit">Adicionar</button></form>
       <div style="display:grid;gap:6px"><span class="lab">A casa não fornece, cada um leva o seu</span><div class="chips" id="bneed"></div></div>
-      <div style="display:grid;gap:6px"><span class="lab">Ideias pra dividir</span><div class="chips" id="bsug"></div></div>
+      <div style="display:grid;gap:6px"><span class="lab">Ideias pra dividir</span><div class="chips" id="bsug"></div><button class="more" id="bmore" data-act="bmore" aria-controls="bsug" aria-expanded="false" hidden></button></div>
     </article>
   </div>
   <div class="bento" id="bgrid" style="margin-top:14px"></div>
@@ -972,6 +975,7 @@ function rBring(){const it=bitems();
  $('#bsug').innerHTML=SUG.map(t=>{const hs=holders(t),mine=!!me&&hs.includes(me);
   if(!hs.length)return `<button class="chip" data-act="bsug" data-t="${esc(t)}"><span class="plus" aria-hidden="true">+</span>${esc(t)}</button>`;
   return `<span class="chip on multi${mine?' mine':''}"><span class="avs">${hs.map(id=>av(id,'sm')).join('')}</span>${esc(t)}<span class="cnt">· ${hs.length===1?esc(PM[hs[0]].n):hs.length+' pessoas'}</span>${mine?'':`<button class="plus2" data-act="bsug" data-t="${esc(t)}" aria-label="Eu também levo ${esc(t)}" title="Eu também levo">+</button>`}</span>`}).join('');
+ clampSug();
  $('#bgrid').innerHTML=P.map(p=>{const m=it.filter(x=>x.who===p.id);return `<article class="p bcol c3${p.id===me?' me':''}"><div class="ph">${av(p.id)}<h2>${esc(p.n)}</h2><small>${m.length?plural(m.length,'item','itens'):''}</small></div>${m.length?`<ul class="list">${m.map(x=>`<li><span class="grow">${esc(x.t)}</span>${x.who===me?`<button class="x" data-act="bdel" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Ainda nada por aqui.</p>'}</article>`}).join('');
  $('#n-bring').textContent=it.length||'';
 }
@@ -992,6 +996,16 @@ function gi(x){const mine=!!me&&x.ws.includes(me),n=x.ws.length,avs=`<span class
  const sub=p?`${esc(p.u||'unidades')}${x.ed?` <em>· sugerido ${esc(fq(p.n,''))}</em>`:''}`:esc(x.q);
  const qty=x.st?`<span class="qty${x.ed?' ed':''}"><button data-act="gq" data-id="${esc(x.id)}" data-d="-1" aria-label="Menos ${esc(x.t)}">−</button><b aria-label="${esc(x.q)}">${esc(fq(x.nq,''))}</b><button data-act="gq" data-id="${esc(x.id)}" data-d="1" aria-label="Mais ${esc(x.t)}">+</button></span>`:'';
  return `<div class="gi${x.ok?' ok':''}"><button class="ck" data-act="gok" data-id="${esc(x.id)}" role="checkbox" aria-checked="${x.ok}" aria-label="Comprado: ${esc(x.t)}">${CHK}</button><span class="gt">${esc(x.t)}<small>${sub}</small></span>${qty}${own}<button class="x" data-act="ghide" data-id="${esc(x.id)}" aria-label="Tirar da lista: ${esc(x.t)}">×</button></div>`}
+let sugOpen=false;const SMQ=matchMedia('(max-width:1000px)');
+function clampSug(){const el=$('#bsug'),bt=$('#bmore');if(!el||!bt||!el.offsetParent)return;const kids=[...el.children];
+ const free=()=>{el.style.maxHeight='';el.classList.remove('clip');kids.forEach(k=>k.inert=false)};
+ if(!SMQ.matches||!kids.length){free();bt.hidden=true;return}
+ const t0=el.getBoundingClientRect().top,tops=kids.map(k=>Math.round(k.getBoundingClientRect().top-t0)),rows=[...new Set(tops)].sort((a,b)=>a-b);
+ if(rows.length<=3){free();bt.hidden=true;return}
+ const cut=rows[3],n=tops.filter(t=>t>=cut).length;bt.hidden=false;bt.setAttribute('aria-expanded',String(sugOpen));
+ if(sugOpen){free();bt.textContent='Menos opções'}else{el.classList.add('clip');el.style.maxHeight=(cut-6)+'px';kids.forEach((k,i)=>k.inert=tops[i]>=cut);bt.textContent=`Mais opções (${n})`}}
+if(window.ResizeObserver)new ResizeObserver(()=>clampSug()).observe(document.getElementById('bsug'));
+SMQ.addEventListener('change',()=>clampSug());
 function rGroc(){const all=gitems();const own=all.filter(x=>x.who).length,okn=all.filter(x=>x.ok).length,mine=all.filter(x=>me&&x.ws.includes(me)).length;
  $('#k-gall').textContent=all.length;$('#k-gown').innerHTML=`${own}<small>${all.length-own} sem dono</small>`;$('#k-gok').innerHTML=`${okn}<small>${Math.round(okn/(all.length||1)*100)}%</small>`;$('#k-gme').textContent=me?mine:'–';
  const f=all.filter(x=>gf==='all'||(gf==='free'&&!x.who)||(gf==='mine'&&!!me&&x.ws.includes(me))||(gf==='todo'&&!x.ok));
@@ -1112,6 +1126,7 @@ function draw(){document.body.classList.toggle('locked',!me);meBtn();rPay();rBri
 
 const H={
  pick:()=>pick(),
+ bmore:()=>{sugOpen=!sugOpen;clampSug()},
  mopen:b=>{mOpen=mOpen===b.dataset.m?null:b.dataset.m;rMeals()},
  mpick:b=>{const id=b.dataset.m,k=b.dataset.k;mOpen=null;rMeals();if(!ok())return;const cur=msel({id});if(cur.k===k)return;const prev=S.menu[id];const o=(MO[id]||[]).find(x=>x.k===k);
   put('menu',id,{k,by:me,at:Date.now()}).then(r=>{if(r)toast(`Cardápio: ${o.t}.`,()=>prev?put('menu',id,prev):del('menu',id))})},
