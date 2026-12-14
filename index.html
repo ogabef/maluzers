@@ -926,7 +926,7 @@ const DAYS=[
  {d:'Qui 31',s:'véspera',dt:new Date(2026,11,31),m:[
   {id:'m31c',h:10,k:'Café',t:'Café da manhã',x:'Pão da padaria, ovos mexidos, frios, frutas e café passado.'},
   {id:'m31a',h:13,k:'Almoço',t:'Galinhada',x:'Arroz com coxa e sobrecoxa, açafrão e milho numa panela só.'},
-  {id:'m31n',h:21,k:'Ceia',t:'Churrasco da virada',x:'Picanha e linguiça no espeto giratório, lentilha pra dar sorte, salpicão, arroz, farofa e sagu de vinho com creme.',big:1}]},
+  {id:'m31n',h:21,k:'Ceia',t:'Churrasco da virada',x:'Carne e linguiça no espeto giratório, lentilha pra dar sorte, salpicão, arroz, farofa e sagu de vinho com creme.',big:1}]},
  {d:'Sex 1º',s:'ano novo',dt:new Date(2027,0,1),m:[
   {id:'m01b',h:11,k:'Café',t:'Café da manhã',x:'Pão da padaria, ovos mexidos, frios, frutas e café passado.'},
   {id:'m01a',h:15,k:'Almoço',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'},
@@ -945,7 +945,7 @@ const MO={
  m31c:CAFE,
  m31a:[{k:'galinhada',t:'Galinhada',x:'Arroz com coxa e sobrecoxa, açafrão e milho numa panela só.'},
   {k:'bolonhesa',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'}],
- m31n:[{k:'churras',t:'Churrasco da virada',x:'Picanha e linguiça no espeto giratório, lentilha pra dar sorte, salpicão, arroz, farofa e sagu de vinho com creme.'}],
+ m31n:[{k:'churras',t:'Churrasco da virada',x:'Carne e linguiça no espeto giratório, lentilha pra dar sorte, salpicão, arroz, farofa e sagu de vinho com creme.'}],
  m01b:CAFE,
  m01a:[{k:'bolonhesa',t:'Macarrão à bolonhesa',x:'Macarrão com molho de carne moída e queijo ralado. Panelão rápido que todo mundo come.'},
   {k:'strogonoff',t:'Strogonoff de frango',x:'Frango em cubos, creme de leite, champignon e um toque de ketchup, com arroz e batata palha.'}],
@@ -970,7 +970,7 @@ const DR=[
  ['Prontos pra beber','Beats e Xeque Mate no cooler, pra quem não quer preparar nada.'],
  ['Sem álcool','Suco de uva integral, água com gás e limão, refri e água de coco. A Anthonella agradece.']];
 const G=[
- ['Churrasco',[['Picanha','2,5 kg'],['Linguiça campeira','1,5 kg'],['Queijo coalho','1 pacote'],['Pão de alho','2 pacotes'],['Carvão','2 sacos de 5 kg'],['Sal grosso','1 kg']]],
+ ['Churrasco',[['Carne para churrasco','2,5 kg','picanha'],['Linguiça campeira','1,5 kg'],['Queijo coalho','1 pacote'],['Pão de alho','2 pacotes'],['Carvão','2 sacos de 5 kg'],['Sal grosso','1 kg']]],
  ['Ceia da virada',[['Lentilha','1 kg'],['Peito de frango pro salpicão','1,5 kg'],['Maionese','1 pote grande'],['Uva-passa (opcional e polêmica)','1 pacote'],['Farofa pronta','2 pacotes'],['Uvas pra meia-noite','1,5 kg'],['Sagu','500 g'],['Vinho tinto suave pro sagu','1 garrafa'],['Creme de leite','4 caixinhas']]],
  ['Pratos',[['Carne moída pro carreteiro','1,5 kg'],['Coxa e sobrecoxa pra galinhada','2,5 kg'],['Açafrão-da-terra','1 pote'],['Macarrão','1,5 kg'],['Carne moída pra bolonhesa','1,5 kg'],['Molho de tomate','8 caixinhas'],['Queijo ralado','3 pacotes'],['Carne moída pro smash','2 kg'],['Pão de hambúrguer','20'],['Cheddar fatiado','2 pacotes'],['Bacon','1 kg'],['Peito de frango pro strogonoff','2 kg'],['Creme de leite pro strogonoff','4 caixinhas'],['Champignon','2 vidros'],['Salsicha','2 kg'],['Pão de cachorro-quente','30'],['Milho e ervilha','4 latas'],['Batata palha','6 pacotes']]],
  ['Café da manhã',[['Pão francês','comprar fresco todo dia'],['Ovos','4 dúzias'],['Café','1 kg'],['Leite','8 L'],['Leite vegetal','2 L'],['Queijo fatiado','1,2 kg'],['Presunto ou peito de peru','800 g'],['Manteiga','2 potes'],['Requeijão','2 potes'],['Doce de leite','1 pote'],['Iogurte','8 unidades']]],
@@ -1110,7 +1110,7 @@ function gmk(id,c,t,q,o){const ws=(Array.isArray(o.ws)?o.ws:(o.who?[o.who]:[])).
 const r2=n=>Math.round(n*100)/100;
 let gEdit=null;
 function gitems(){const out=[];
- G.forEach(([c,l])=>l.forEach(([t,q])=>{const id='g-'+slug(t);const o=S.groc[id]||{};if(!o.hid)out.push(gmk(id,c,t,q,o))}));
+ G.forEach(([c,l])=>l.forEach(([t,q,k])=>{const id='g-'+(k||slug(t));const o=S.groc[id]||{};if(!o.hid)out.push(gmk(id,c,t,q,o))}));
  Object.entries(S.groc).forEach(([id,o])=>{if(o.cu&&!o.hid&&o.t)out.push(gmk(id,GCATS.includes(o.c)?o.c:'Outros',o.t,o.q||'',o))});return out}
 function exps(){return Object.entries(S.exp).map(([id,o])=>({id,...o})).filter(x=>PM[x.p]&&Array.isArray(x.w)&&x.w.some(w=>PM[w])&&x.v>0&&Number.isFinite(x.v)).sort((a,b)=>(b.at||0)-(a.at||0))}
 function shares(x){const w=P.map(p=>p.id).filter(id=>x.w.includes(id));const n=w.length,o={};if(!n)return o;const b=Math.floor(x.v/n),r=x.v-b*n;w.forEach((id,i)=>o[id]=b+(i<r?1:0));return o}
