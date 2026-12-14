@@ -106,6 +106,16 @@ body.locked .main>.view,body.locked #nav,body.locked #tabbar,body.locked #fab,bo
 .cev b{font-weight:700;color:light-dark(var(--c),color-mix(in srgb,var(--c) 55%,#fff))}
 .cev em{font-style:normal;font-weight:600;color:var(--ink)}
 .cev time{font-size:11.5px;align-self:start;padding-top:1px}
+.csys{margin:12px 0;border:1px solid light-dark(#ecd6a6,#4b3b19);background:light-dark(#fff8e8,#1f1a0f);border-radius:10px;padding:8px 10px 10px;font-size:13.5px;line-height:1.4}
+.csys .sh{display:flex;align-items:center;gap:6px;font-size:10.5px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:light-dark(#935f05,#e3b457);margin-bottom:7px}
+.csys .sh svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.csys .sh time{margin-left:auto;font-weight:500;letter-spacing:0;text-transform:none;color:var(--mute);font-size:11.5px}
+.csys .sb{display:flex;align-items:center;gap:9px}
+.csys .st{flex:1;min-width:0}
+.csys b{font-weight:700;color:light-dark(var(--c),color-mix(in srgb,var(--c) 55%,#fff))}
+.csys em{font-style:normal;font-weight:650}
+.csys .btn.sm{min-height:32px;padding:4px 11px;font-size:13px;flex:none}
+.csys .pill{flex:none}
 .cempty{height:100%;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;line-height:1.5;padding:20px}
 .cform{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line)}
 .cform textarea{flex:1;min-width:0;resize:none;border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:15px;line-height:1.35;height:44px;max-height:132px;background:var(--soft);color:var(--ink)}
@@ -990,7 +1000,7 @@ const hm=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padS
 function dayL(d){const t=sod(new Date()).getTime(),k=sod(d).getTime();return k===t?'Hoje':k===t-864e5?'Ontem':WD[d.getDay()]+', '+dm(d)}
 // Avisos automáticos: {ev,r,by,at,d}. Só aparecem enquanto a coisa que anunciam ainda existe,
 // então desfazer ou apagar some com o aviso sem precisar de outra escrita.
-function evt(ev,r,d){if(!me)return;const at=Date.now(),id='e-'+at.toString(36)+'-'+me+'-'+Math.random().toString(36).slice(2,6),o={ev,r,by:me,at};if(d)o.d=d;S.chat[id]=o;
+function evt(ev,r,d,to,by){by=by||me;if(!PM[by])return;const at=Date.now(),id='e-'+at.toString(36)+'-'+by+'-'+Math.random().toString(36).slice(2,6),o={ev,r,by,at};if(d)o.d=d;if(to)o.to=to;S.chat[id]=o;
  if(mode==='local'){saveLocal();render();return}render();chain('chat/'+id,()=>sbw('chat',id,o)).catch(()=>{delete S.chat[id];render()})}
 const MEAL={};DAYS.forEach(d=>d.m.forEach(m=>{MEAL[m.id]={k:m.k,dt:d.dt}}));
 const mealL=id=>MEAL[id]?`${MEAL[id].k.toLowerCase()} de ${dm(MEAL[id].dt)}`:'refeição';
@@ -1004,21 +1014,33 @@ const EVT={
  groc:{pre:'pôs ',pos:' na lista do Mercado',it:e=>{const o=S.groc[e.r];return o&&!o.hid&&o.t?o.t:null}},
  exp:{pre:'lançou ',pos:' em Contas',it:e=>{const o=S.exp[e.r];return o&&o.k!=='a'?`${o.d} (${fm0(o.v)})`:null}},
  foto:{pre:'trocou a foto do perfil',pos:'',it:e=>{const o=S.info['av-'+e.by];return o&&e.d&&o.at===e.d.at?'':null}}};
-function evs(){return Object.entries(S.chat||{}).filter(([,e])=>e&&EVT[e.ev]&&PM[e.by]&&typeof e.at==='number'&&typeof e.r==='string').map(([id,e])=>{let x=null;try{x=EVT[e.ev].it(e)}catch(_){}return x===null?null:{id,ev:e.ev,by:e.by,at:e.at,x}}).filter(Boolean)}
+function evs(){return Object.entries(S.chat||{}).filter(([,e])=>e&&!e.to&&EVT[e.ev]&&PM[e.by]&&typeof e.at==='number'&&typeof e.r==='string').map(([id,e])=>{let x=null;try{x=EVT[e.ev].it(e)}catch(_){}return x===null?null:{id,ev:e.ev,by:e.by,at:e.at,x}}).filter(Boolean)}
+// Avisos só pro Gabe: parcela marcada como enviada e pedido de reset de PIN.
+// Vale o mais recente de cada parcela/pessoa; o estado vem do dado atual.
+const SYS={
+ pay:e=>{const o=S.pay[e.r],d=e.d||{};if(!o||(o.s===1&&o.at!==d.at))return null;const [p,i]=e.r.split('-');if(!PM[p]||!MON[+i])return null;const ok2=o.s===2;
+  return {p,txt:`<b>${esc(PM[p].n)}</b> marcou a parcela de <em>${MON[+i]}</em> como enviada.`,act:ok2?'<span class="pill g">Confirmada</span>':`<button class="btn sm pri" data-act="pay" data-p="${p}" data-i="${+i}">Confirmar</button>`,pend:!ok2}},
+ pinreq:e=>{const p=e.r;if(!PM[p])return null;const o=S.pin[p],done=!o||o.at>e.at;
+  return {p,txt:`<b>${esc(PM[p].n)}</b> esqueceu o PIN e pediu pra resetar.`,act:done?`<span class="pill g">${o?'Já criou outro':'Resetado'}</span>`:`<button class="btn sm pri" data-act="pinreset" data-p="${p}">Resetar PIN</button>`,pend:!done}}};
+function sysv(){if(me!=='gabe')return [];const last={};
+ Object.entries(S.chat||{}).forEach(([id,e])=>{if(e&&e.to==='gabe'&&SYS[e.ev]&&typeof e.r==='string'&&typeof e.at==='number'){const k=e.ev+'/'+e.r;if(!last[k]||last[k].at<e.at)last[k]={...e,id}}});
+ return Object.values(last).map(e=>{let v=null;try{v=SYS[e.ev](e)}catch(_){}return v?{...v,id:e.id,at:e.at,k:'s'}:null}).filter(Boolean)}
+const LOCK='<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function andL(a){const u=[...new Set(a)].filter(Boolean),n=u.length;if(!n)return '';const h=u.slice(0,4).map(t=>`<em>${esc(t)}</em>`);if(n>4)return h.join(', ')+` e mais ${n-4}`;return n===1?h[0]:h.slice(0,-1).join(', ')+' e '+h[n-1]}
-function rChat(){const L=msgs(),last=L[L.length-1];
- if(chatOn&&last&&last.at>cSeen){cSeen=last.at;try{localStorage.setItem('maluzers.chatseen',cSeen)}catch(e){}}
- const un=me?L.filter(m=>m.by!==me&&m.at>cSeen).length:0,lab='Chat do grupo'+(un?`, ${un} ${un>1?'mensagens novas':'mensagem nova'}`:'');
+function rChat(){const L=msgs(),last=L[L.length-1],SY=sysv(),top=Math.max(last?last.at:0,...SY.map(x=>x.at));
+ if(chatOn&&top>cSeen){cSeen=top;try{localStorage.setItem('maluzers.chatseen',cSeen)}catch(e){}}
+ const un=me?L.filter(m=>m.by!==me&&m.at>cSeen).length+SY.filter(x=>x.pend&&x.at>cSeen).length:0,lab='Chat do grupo'+(un?`, ${un} ${un>1?'mensagens novas':'mensagem nova'}`:'');
  $('#cprev').textContent=last?`${last.by===me?'Você':PM[last.by].n}: ${last.t.replace(/\s+/g,' ')}`:'Recados e combinados';
  ['#cbad1','#cbad2'].forEach(q=>{const b=$(q);b.hidden=!un||chatOn;b.textContent=un>9?'9+':un});
  $('#cbtn').setAttribute('aria-label',lab);$('#cfab').setAttribute('aria-label',lab);
  if(!chatOn)return;
  $('#cavs').innerHTML=P.map(p=>av(p.id,'sm')).join('');
  let h='',pd=0,pb=null,pt=0;
- const A=[...L.map(m=>({...m,k:'m'})),...evs().map(e=>({...e,k:'e'}))].sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1));
+ const A=[...L.map(m=>({...m,k:'m'})),...evs().map(e=>({...e,k:'e'})),...SY].sort((a,b)=>a.at-b.at||(a.id<b.id?-1:1));
  const R=[];for(const x of A){const y=R[R.length-1];if(x.k==='e'&&y&&y.k==='e'&&y.by===x.by&&y.ev===x.ev&&x.at-y.at<6e5&&sod(new Date(x.at)).getTime()===sod(new Date(y.at)).getTime()){y.xs.push(x.x);y.at=x.at}else R.push(x.k==='e'?{...x,xs:[x.x]}:x)}
  for(const m of R){const d=new Date(m.at),dk=sod(d).getTime();
   if(dk!==pd){h+=`<div class="cday">${dayL(d)}</div>`;pd=dk;pb=null}
+  if(m.k==='s'){h+=`<div class="csys" style="--c:${PM[m.p].c}" role="note"><div class="sh">${LOCK}Aviso do sistema · só você vê<time datetime="${d.toISOString()}">${hm(d)}</time></div><div class="sb">${av(m.p,'sm')}<span class="st">${m.txt}</span>${m.act}</div></div>`;pb=null;continue}
   if(m.k==='e'){const E=EVT[m.ev],p=PM[m.by];h+=`<div class="cev" style="--c:${p.c}">${av(m.by,'sm')}<span><b>${esc(p.n)}</b> ${E.pre}${andL(m.xs)}${E.pos}</span><time datetime="${d.toISOString()}">${hm(d)}</time></div>`;pb=null;continue}
   const g=m.by!==pb||m.at-pt>6e5;pb=m.by;pt=m.at;const p=PM[m.by],can=me&&(m.by===me||me==='gabe');
   h+=`<div class="cm${g?' g1':''}" style="--c:${p.c}">${g?av(m.by)+`<div class="who">${esc(p.n)}<time datetime="${d.toISOString()}">${hm(d)}</time></div>`:''}<p${g?'':` title="${hm(d)}"`}>${linkify(m.t)}</p>${can?`<button class="cdel" type="button" data-act="cdel" data-id="${esc(m.id)}" aria-label="Apagar mensagem de ${esc(p.n)}" title="Apagar">×</button>`:''}</div>`}
@@ -1395,7 +1417,7 @@ const H={
  pd:b=>pkDigit(b.dataset.d),
  pdel:()=>{if(PK.busy)return;PK.buf=PK.buf.slice(0,-1);pkRender()},
  pkback:()=>{if(PK.change){$('#pk').hidden=true;return}pick()},
- pinforgot:b=>{const id=PK.pid;if(owner||(me==='gabe'&&valid('gabe'))){arm(b,'Resetar?',()=>del('pin',id).then(r=>{if(r){PK.step='create';PK.buf='';PK.msg='PIN resetado. Crie um novo.';pkRender()}}))}else{PK.msg=id==='gabe'?'Só o dono do painel reseta esse PIN.':'Peça pro Gabe resetar seu PIN na página Pessoas.';pkRender()}},
+ pinforgot:b=>{const id=PK.pid;if(owner||(me==='gabe'&&valid('gabe'))){arm(b,'Resetar?',()=>del('pin',id).then(r=>{if(r){PK.step='create';PK.buf='';PK.msg='PIN resetado. Crie um novo.';pkRender()}}))}else if(id==='gabe'){PK.msg='Só o dono do painel reseta esse PIN.';pkRender()}else{const pin=S.pin[id],sent=Object.values(S.chat||{}).some(e=>e&&e.ev==='pinreq'&&e.r===id&&pin&&e.at>pin.at&&Date.now()-e.at<864e5);if(!sent)evt('pinreq',id,null,'gabe',id);PK.msg=sent?'Você já avisou o Gabe. Quando ele resetar, é só entrar e criar um PIN novo.':'Avisei o Gabe. Quando ele resetar, é só entrar de novo e criar um PIN novo.';pkRender()}},
  mepage:()=>{if(!me){pick();return}location.hash='#pessoas'},
  pklater:()=>{$('#pk').hidden=true;PK.step='list';if(location.hash!=='#visao')location.hash='#visao';toast('Sem problema. Dá pra pôr sua foto quando quiser em “Minha visão”.')},
  avpick:()=>{if(!ok())return;const i=$('#avfile');i.value='';i.click()},
@@ -1416,8 +1438,8 @@ const H={
   if(me==='gabe')n=s===2?0:2;
   else if(me===p){if(s===2){toast('Essa parcela já foi confirmada pelo Gabe.');return}n=s?0:1}
   else{toast('Só quem pagou, ou o Gabe, marca essa parcela.');return}
-  const id=p+'-'+i,back=()=>s?put('pay',id,{s,by:me,at:Date.now()}):del('pay',id);
-  (n?put('pay',id,{s:n,by:me,at:Date.now()}):del('pay',id)).then(r=>{if(r&&n===1)pixAt=0;if(r)toast(n===1?`Parcela de ${MON[i]} marcada como enviada. O Gabe confirma quando cair.`:n===2?`${PM[p].n}: parcela de ${MON[i]} confirmada.`:`Parcela de ${MON[i]} desmarcada.`,back)})},
+  const id=p+'-'+i,back=()=>s?put('pay',id,{s,by:me,at:Date.now()}):del('pay',id),at=Date.now();
+  (n?put('pay',id,{s:n,by:me,at}):del('pay',id)).then(r=>{if(r&&n===1)pixAt=0;if(r&&n===1&&me===p)evt('pay',id,{at},'gabe');if(r)toast(n===1?`Parcela de ${MON[i]} marcada como enviada. O Gabe confirma quando cair.`:n===2?`${PM[p].n}: parcela de ${MON[i]} confirmada.`:`Parcela de ${MON[i]} desmarcada.`,back)})},
  bsug:b=>{const t=b.dataset.t;if(me&&bitems().some(x=>x.who===me&&slug(x.t)===slug(t))){toast('Você já anotou isso.');return}addBring(t)},
  bneed:b=>{const t=b.dataset.t;if(!ok())return;const h=bitems().find(x=>x.who===me&&slug(x.t)===slug(t));if(h){const o=S.bring[h.id];del('bring',h.id).then(r=>{if(r)toast(`Tirado da sua lista: ${t}.`,()=>put('bring',h.id,o))})}else addBring(t)},
  bdel:b=>{const id=b.dataset.id,o=S.bring[id];if(!o||!ok())return;del('bring',id).then(r=>{if(r)toast(`Removido: ${o.t}.`,()=>put('bring',id,o))})},
