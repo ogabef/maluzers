@@ -1458,14 +1458,16 @@ const H={
  gf:b=>{gf=b.dataset.f;rGroc()},
  gwho:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),x=gitems().find(y=>y.id===id);let ws=(Array.isArray(c.ws)?c.ws:(c.who?[c.who]:[])).filter(v=>PM[v]);const had=ws.includes(me);
   const W0=c.wq&&typeof c.wq==='object'?c.wq:{};const W={};
-  if(had){ws=ws.filter(v=>v!==me);ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]})}
-  else{ws=[...ws,me];ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});if(x&&x.st&&ws.length>1){W[me]=Math.max(x.st,r2(Math.round(x.nq/ws.length/x.st)*x.st));gEdit=id}}
+  // Quem entra soma a própria parte ao total; quem sai tira a sua. Ninguém perde a parte que já tinha.
+  const base=x&&x.st?pq(x.q0).n:0,setN=n=>{n=Math.max(x.st,r2(n));if(n===base)delete c.n;else c.n=n};let add=0;
+  if(had){const many=ws.length>1;ws=ws.filter(v=>v!==me);ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});if(x&&x.st&&x.parts&&many)setN(Math.min(x.nq,Math.max(x.nq-x.parts[me],base)))}
+  else{ws=[...ws,me];ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});if(x&&x.st&&ws.length>1){add=x.st;W[me]=add;setN(x.nq+add);gEdit=id}}
   if(Object.keys(W).length)c.wq=W;else delete c.wq;
-  c.ws=ws;delete c.who;put('groc',id,c).then(r=>{if(r&&!had)toast(ws.length>1?'Anotado: você também leva. Ajuste sua parte.':'Anotado na sua lista.')})},
+  c.ws=ws;delete c.who;put('groc',id,c).then(r=>{if(r&&!had)toast(add?`Anotado: você leva mais ${fq(add,x.u)}. Ajuste sua parte.`:ws.length>1?'Anotado: você também leva.':'Anotado na sua lista.')})},
  gedit:b=>{const id=b.dataset.id;gEdit=gEdit===id?null:id;rGroc()},
  gdone:()=>{gEdit=null;rGroc()},
  gleave:b=>{gEdit=null;H.gwho(b)},
- gp:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st||!x.parts||!(me in x.parts))return;let v=r2(x.parts[me]+d*x.st);if(v<x.st)v=x.st;if(v===x.parts[me])return;const c=gcur(id);const W={};const W0=c.wq&&typeof c.wq==='object'?c.wq:{};x.ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});W[me]=v;c.wq=W;put('groc',id,c)},
+ gp:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st||!x.parts||!(me in x.parts))return;let v=r2(x.parts[me]+d*x.st);if(v<x.st)v=x.st;if(v===x.parts[me])return;const c=gcur(id);const W={};const W0=c.wq&&typeof c.wq==='object'?c.wq:{};x.ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});W[me]=v;c.wq=W;const base=pq(x.q0).n,n=r2(x.nq+v-x.parts[me]);if(n===base)delete c.n;else c.n=n;put('groc',id,c)},
  gq:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st)return;const c=gcur(id);let n=Math.round((x.nq+d*x.st)*100)/100;if(n<x.st)n=x.st;if(n===x.nq)return;if(n===pq(x.q0).n)delete c.n;else c.n=n;put('groc',id,c)},
  gok:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c},x=gitems().find(y=>y.id===id);c.ok=!c.ok;
   // Quem marca como comprado um item sem dono passa a levar o item.
