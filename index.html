@@ -556,6 +556,15 @@ button.tag{cursor:pointer;background:var(--accs);color:var(--acc)}
 .qty button:hover{color:var(--acc);background:var(--soft)}
 .gi{--ch:32px}
 .gi.edit{flex-wrap:wrap}
+.glg{display:flex;flex-wrap:wrap;gap:6px 22px;margin:-4px 0 2px;font-size:13.5px;color:var(--mute)}
+.glg>span{display:flex;align-items:center;gap:8px}
+.glg b{color:var(--ink);font-weight:620}
+.glg i{font-style:normal;flex:none}
+.lgc{width:20px;height:20px;border-radius:6px;background:var(--pos);display:grid;place-items:center}
+.lgc svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.lgl{font-size:12.5px;font-weight:600;color:var(--acc);border:1px dashed var(--acc);border-radius:6px;padding:1px 7px}
+.ghd{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:0 30px 6px 0;margin-left:-3px}
+.gt em.snd{display:inline-block;text-decoration:none;font-style:normal;color:#c2410c;font-weight:600}
 .gpart{flex-basis:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0 8px 30px}
 .gpl{font-size:13px;font-weight:620}
 .gpart small{color:var(--mute);font-size:13px}
@@ -748,6 +757,7 @@ button.tag .avs .av{box-shadow:0 0 0 2px var(--accs)}
       <div class="seg" role="group" aria-label="Filtrar lista" id="gseg"><button data-act="gf" data-f="all" aria-pressed="true">Tudo</button><button data-act="gf" data-f="free" aria-pressed="false">Sem dono</button><button data-act="gf" data-f="mine" aria-pressed="false">Comigo</button><button data-act="gf" data-f="todo" aria-pressed="false">Falta comprar</button></div>
       <button class="btn sm" data-act="gcopy">Copiar minha lista</button>
     </div>
+    <p class="glg c12"><span><i class="lgl">Eu levo</i><span>põe o item <b>na sua lista</b> pra você comprar</span></span><span><i class="lgc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>o quadrado é pra quando você <b>já comprou</b> (se o item não tem dono, vira seu)</span></span></p>
   </div>
   <div class="gcols" id="glist"></div>
   <article class="p"><div class="ph"><h2>Faltou alguma coisa?</h2></div>
@@ -1215,11 +1225,12 @@ function gi(x){const mine=!!me&&x.ws.includes(me),n=x.ws.length,avs=`<span class
  else own=`<span class="gw"><span class="tag" title="${x.ws.map(id=>esc(PM[id].n)).join(', ')}">${avs}</span><button class="plus2" data-act="gwho" data-id="${esc(x.id)}" aria-label="Eu também levo ${esc(x.t)}" title="Eu também levo">+</button></span>`;
  const p=x.st?pq(x.q0):null;
  const lf=x.left>0?` · <em class="lf">falta ${esc(fq(x.left,''))}</em>`:x.left<0?` · <em>sobra ${esc(fq(-x.left,''))}</em>`:'';
- const sub=p?`${esc(p.u||'unidades')}${x.ed?` <em>· sugerido ${esc(fq(p.n,''))}</em>`:''}${split?` · ${x.ws.map(id=>`${esc(PM[id].n)} ${esc(fq(x.parts[id],''))}`).join(' · ')}${lf}`:''}`:esc(x.q);
+ const nb=x.ok&&!n?` · <em class="snd">comprado, sem dono</em>`:'';
+ const sub=(p?`${esc(p.u||'unidades')}${x.ed?` <em>· sugerido ${esc(fq(p.n,''))}</em>`:''}${split?` · ${x.ws.map(id=>`${esc(PM[id].n)} ${esc(fq(x.parts[id],''))}`).join(' · ')}${lf}`:''}`:esc(x.q))+nb;
  const qty=x.st?`<span class="qty${x.ed?' ed':''}"><button data-act="gq" data-id="${esc(x.id)}" data-d="-1" aria-label="Menos ${esc(x.t)} no total">−</button><b aria-label="Total: ${esc(x.q)}">${esc(fq(x.nq,''))}</b><button data-act="gq" data-id="${esc(x.id)}" data-d="1" aria-label="Mais ${esc(x.t)} no total">+</button></span>`:'';
  const ed=gEdit===x.id&&mine&&x.st;
  const part=ed?`<div class="gpart"><span class="gpl">Sua parte</span><span class="qty"><button data-act="gp" data-id="${esc(x.id)}" data-d="-1" aria-label="Diminuir sua parte">−</button><b>${esc(fq(x.parts[me],''))}</b><button data-act="gp" data-id="${esc(x.id)}" data-d="1" aria-label="Aumentar sua parte">+</button></span><small>${esc(x.u||'unidades')} de ${esc(fq(x.nq,''))}${x.left>0?` · <em class="lf">falta ${esc(fq(x.left,''))}</em>`:x.left<0?` · sobra ${esc(fq(-x.left,''))}`:' · completo'}</small><span class="gpb"><button class="btn sm" data-act="gleave" data-id="${esc(x.id)}">Não levo mais</button><button class="btn sm pri" data-act="gdone">Pronto</button></span></div>`:'';
- return `<div class="gi${x.ok?' ok':''}${ed?' edit':''}"><button class="ck" data-act="gok" data-id="${esc(x.id)}" role="checkbox" aria-checked="${x.ok}" aria-label="Comprado: ${esc(x.t)}">${CHK}</button><span class="gt">${esc(x.t)}<small>${sub}</small></span>${qty}${own}<button class="x" data-act="ghide" data-id="${esc(x.id)}" aria-label="Tirar da lista: ${esc(x.t)}">×</button>${part}</div>`}
+ return `<div class="gi${x.ok?' ok':''}${ed?' edit':''}"><button class="ck" data-act="gok" data-id="${esc(x.id)}" role="checkbox" aria-checked="${x.ok}" aria-label="Já comprei: ${esc(x.t)}" title="${x.ok?'Comprado. Toque pra desmarcar':'Já comprei'}">${CHK}</button><span class="gt">${esc(x.t)}<small>${sub}</small></span>${qty}${own}<button class="x" data-act="ghide" data-id="${esc(x.id)}" aria-label="Tirar da lista: ${esc(x.t)}">×</button>${part}</div>`}
 let sugOpen=false;const SMQ=matchMedia('(max-width:1000px)');
 function clampSug(){const el=$('#bsug'),bt=$('#bmore');if(!el||!bt||!el.offsetParent)return;const kids=[...el.children];
  const free=()=>{el.style.maxHeight='';el.classList.remove('clip');kids.forEach(k=>k.inert=false)};
@@ -1281,7 +1292,7 @@ document.getElementById('avfile').addEventListener('change',async e=>{const f=e.
 function rGroc(){const all=gitems();const own=all.filter(x=>x.who).length,okn=all.filter(x=>x.ok).length,mine=all.filter(x=>me&&x.ws.includes(me)).length;
  $('#k-gall').textContent=all.length;$('#k-gown').innerHTML=`${own}<small>${all.length-own} sem dono</small>`;$('#k-gok').innerHTML=`${okn}<small>${Math.round(okn/(all.length||1)*100)}%</small>`;$('#k-gme').textContent=me?mine:'–';
  const f=all.filter(x=>gf==='all'||(gf==='free'&&!x.who)||(gf==='mine'&&!!me&&x.ws.includes(me))||(gf==='todo'&&!x.ok));
- $('#glist').innerHTML=GCATS.map(c=>{const r=f.filter(x=>x.c===c);return r.length?`<article class="p"><div class="ph"><h2>${esc(c)} <small>${r.length}</small></h2></div><div>${r.map(gi).join('')}</div></article>`:''}).join('')||`<article class="p"><p class="empty">${gf==='mine'?(me?'Nada com você ainda. Toque em “Eu levo” nos itens que vai comprar.':'Escolha quem é você pra ver sua lista.'):'Nada nesse filtro.'}</p></article>`;
+ $('#glist').innerHTML=GCATS.map(c=>{const r=f.filter(x=>x.c===c);return r.length?`<article class="p"><div class="ph"><h2>${esc(c)} <small>${r.length}</small></h2></div><div class="ghd" aria-hidden="true"><span>Comprou?</span><span>Quem leva</span></div><div>${r.map(gi).join('')}</div></article>`:''}).join('')||`<article class="p"><p class="empty">${gf==='mine'?(me?'Nada com você ainda. Toque em “Eu levo” nos itens que vai comprar.':'Escolha quem é você pra ver sua lista.'):'Nada nesse filtro.'}</p></article>`;
  $$('#gseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===gf));
  $('#n-groc').textContent=own+'/'+all.length;
 }
@@ -1456,7 +1467,11 @@ const H={
  gleave:b=>{gEdit=null;H.gwho(b)},
  gp:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st||!x.parts||!(me in x.parts))return;let v=r2(x.parts[me]+d*x.st);if(v<x.st)v=x.st;if(v===x.parts[me])return;const c=gcur(id);const W={};const W0=c.wq&&typeof c.wq==='object'?c.wq:{};x.ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});W[me]=v;c.wq=W;put('groc',id,c)},
  gq:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st)return;const c=gcur(id);let n=Math.round((x.nq+d*x.st)*100)/100;if(n<x.st)n=x.st;if(n===x.nq)return;if(n===pq(x.q0).n)delete c.n;else c.n=n;put('groc',id,c)},
- gok:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id);c.ok=!c.ok;put('groc',id,c)},
+ gok:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c},x=gitems().find(y=>y.id===id);c.ok=!c.ok;
+  // Quem marca como comprado um item sem dono passa a levar o item.
+  const claim=c.ok&&x&&!x.ws.length;if(claim){c.ws=[me];delete c.who}
+  if(c.ok)c.okby=me;else delete c.okby;
+  put('groc',id,c).then(r=>{if(r&&claim)toast('Comprado e anotado na sua lista.',()=>put('groc',id,prev))})},
  ghide:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c};c.hid=1;put('groc',id,c).then(r=>{if(r)toast('Item tirado da lista.',()=>put('groc',id,prev))})},
  gcopy:()=>{if(!me){pick();return}const m=gitems().filter(x=>x.ws.includes(me));if(!m.length){toast('Você ainda não pegou nenhum item da lista.');return}copy('Mercado · Réveillon Maluzers\n'+m.map(x=>`${x.ok?'[x]':'[ ]'} ${x.t} (${x.parts&&x.ws.length>1?`${fq(x.parts[me],x.u)} de ${x.q}`:x.q})`).join('\n'),`Sua lista com ${m.length} itens foi copiada.`)},
  ew:b=>{const p=b.dataset.p;ew.has(p)?ew.delete(p):ew.add(p);b.setAttribute('aria-pressed',ew.has(p));eprev()},
