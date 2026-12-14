@@ -240,6 +240,8 @@ body.locked .cbtn,body.locked .cfab,body.locked .chat{display:none!important}
 .klab{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
 .klg{display:inline-flex;align-items:center;gap:4px;font-weight:400;text-transform:none;letter-spacing:0;color:var(--mute);font-size:13px}
 .klg .kd{margin-left:0}.klg .kd.k3{margin-left:8px}
+.bk button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+@media(max-width:560px){#bform .btn{flex:1 1 100%}}.bk .kd{margin:0;color:inherit}
 .chip.st:hover{border-color:var(--line)}
 .chip .plus{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--soft);color:var(--acc);font-weight:700}
 .lab{font-size:14px;font-weight:620;color:var(--mute)}
@@ -746,7 +748,7 @@ button.tag .avs .av{box-shadow:0 0 0 2px var(--accs)}
   <div class="vh"><div><h1 id="h-levar">Quem leva o quê</h1><p>Anota o que você vai levar, pra ninguém chegar com três caixas de som e nenhum guarda-sol.</p></div></div>
   <div class="bento">
     <article class="p c12">
-      <form class="row" id="bform" autocomplete="off"><input class="field" id="bt" maxlength="80" placeholder="Eu levo…" aria-label="O que você vai levar"><button class="btn pri" type="submit">Adicionar</button></form>
+      <form class="row" id="bform" autocomplete="off"><input class="field" id="bt" maxlength="80" placeholder="Eu levo…" aria-label="O que você vai levar"><div class="seg bk" role="group" aria-label="Esse item é" id="bk"><button type="button" data-k="i" aria-pressed="false"><span class="kd" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="3.3"/><path d="M5.8 20c.6-3.7 3.1-6 6.2-6s5.6 2.3 6.2 6"/></svg></span>Pra mim</button><button type="button" data-k="c" aria-pressed="true"><span class="kd k3" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="2.7"/><path d="M7.6 19.5c.5-3 2.3-4.8 4.4-4.8s3.9 1.8 4.4 4.8"/><circle cx="5.3" cy="10" r="2.1"/><path d="M1.8 18.6c.3-2.3 1.6-3.7 3.4-3.9"/><circle cx="18.7" cy="10" r="2.1"/><path d="M22.2 18.6c-.3-2.3-1.6-3.7-3.4-3.9"/></svg></span>Pra todos</button></div><button class="btn pri" type="submit">Adicionar</button></form>
       <div style="display:grid;gap:6px"><span class="lab">A casa não fornece, cada um leva o seu</span><div class="chips" id="bneed"></div></div>
       <div style="display:grid;gap:6px"><span class="lab klab">Mais ideias <span class="klg"><span class="kd" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="3.3"/><path d="M5.8 20c.6-3.7 3.1-6 6.2-6s5.6 2.3 6.2 6"/></svg></span>cada um leva o seu <span class="kd k3" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="2.7"/><path d="M7.6 19.5c.5-3 2.3-4.8 4.4-4.8s3.9 1.8 4.4 4.8"/><circle cx="5.3" cy="10" r="2.1"/><path d="M1.8 18.6c.3-2.3 1.6-3.7 3.4-3.9"/><circle cx="18.7" cy="10" r="2.1"/><path d="M22.2 18.6c-.3-2.3-1.6-3.7-3.4-3.9"/></svg></span>um leva pra todo mundo</span></span><div class="chips" id="bsug"></div><button class="more" id="bmore" data-act="bmore" aria-controls="bsug" aria-expanded="false" hidden></button></div>
     </article>
@@ -768,7 +770,7 @@ button.tag .avs .av{box-shadow:0 0 0 2px var(--accs)}
     <article class="p kpi c3"><span class="kl">Comprados</span><span class="big" id="k-gok"></span></article>
     <article class="p kpi c3"><span class="kl">Com você</span><span class="big" id="k-gme"></span></article>
     <div class="gtool c12">
-      <div class="seg" role="group" aria-label="Filtrar lista" id="gseg"><button data-act="gf" data-f="all" aria-pressed="true">Tudo</button><button data-act="gf" data-f="free" aria-pressed="false">Sem dono</button><button data-act="gf" data-f="mine" aria-pressed="false">Comigo</button><button data-act="gf" data-f="todo" aria-pressed="false">Falta comprar</button><button data-act="gf" data-f="pp" aria-pressed="false">Por pessoa</button></div>
+      <div class="seg" role="group" aria-label="Filtrar lista" id="gseg"><button data-act="gf" data-f="all" aria-pressed="true">Tudo</button><button data-act="gf" data-f="free" aria-pressed="false">Falta pegar</button><button data-act="gf" data-f="mine" aria-pressed="false">Comigo</button><button data-act="gf" data-f="todo" aria-pressed="false">Falta comprar</button><button data-act="gf" data-f="pp" aria-pressed="false">Por pessoa</button></div>
       <button class="btn sm" data-act="gcopy">Copiar minha lista</button>
     </div>
     <p class="glg c12"><span><i class="lgl">Eu levo</i><span>põe o item <b>na sua lista</b> pra você comprar</span></span><span><i class="lgc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>o quadrado é pra quando você <b>já comprou</b> (se o item não tem dono, vira seu)</span></span></p>
@@ -1108,6 +1110,8 @@ function gmk(id,c,t,q,o){const ws=(Array.isArray(o.ws)?o.ws:(o.who?[o.who]:[])).
   parts={};ws.forEach(i=>parts[i]=def.includes(i)?W[i]:Math.round(share*100)/100);left=Math.round((nq-ws.reduce((a,i)=>a+parts[i],0))*100)/100}
  return {id,c,t,q:p?fq(nq,p.u):q,q0:q,u:p?p.u:'',st:p?p.st:0,nq,ed:!!p&&nq!==p.n,ws,who:ws[0]||null,ok:!!o.ok,parts,left}}
 const r2=n=>Math.round(n*100)/100;
+// Pendente: ninguém pegou, ou quem pegou só levou parte.
+const gpend=x=>!x.ws.length||x.left>0;
 let gEdit=null;
 function gitems(){const out=[];
  G.forEach(([c,l])=>l.forEach(([t,q,k])=>{const id='g-'+(k||slug(t));const o=S.groc[id]||{};if(!o.hid)out.push(gmk(id,c,t,q,o))}));
@@ -1149,8 +1153,8 @@ function rOverview(){
  rGo();
  const t=payTot();
  $('#o-pay').innerHTML=`<div class="ph"><h2>Pagamentos do grupo</h2><a href="#pagamentos">Abrir</a></div><span class="big">${fm0(t.conf)}<small>de R$ 8.302</small></span><div class="dots">${PAYERS.map(p=>`<div><span>${esc(p.n)}</span>${INST.map((_,i)=>{const s=ps(p.id,i);return `<i class="s${s}${s<1&&today>DUE[i]?' late':''}"></i>`}).join('')}</div>`).join('')}</div>`;
- const g=gitems(),own=g.filter(x=>x.who).length,gok=g.filter(x=>x.ok).length,mine=g.filter(x=>me&&x.ws.includes(me)).length;
- $('#o-groc').innerHTML=`<div class="ph"><h2>Mercado</h2><a href="#mercado">Abrir</a></div><span class="big">${own}<small>de ${g.length} com dono</small></span><div class="meter"><i style="width:${gok/(g.length||1)*100}%"></i><i class="s" style="width:${(own-gok)/(g.length||1)*100}%"></i></div><ul class="list"><li><span class="grow">Sem dono</span><b class="num">${g.length-own}</b></li><li><span class="grow">Já comprados</span><b class="num">${gok}</b></li>${me?`<li><span class="grow">Com você</span><b class="num">${mine}</b></li>`:''}</ul>`;
+ const g=gitems(),own=g.filter(x=>!gpend(x)).length,gok=g.filter(x=>x.ok).length,mine=g.filter(x=>me&&x.ws.includes(me)).length;
+ $('#o-groc').innerHTML=`<div class="ph"><h2>Mercado</h2><a href="#mercado">Abrir</a></div><span class="big">${own}<small>de ${g.length} garantidos</small></span><div class="meter"><i style="width:${gok/(g.length||1)*100}%"></i><i class="s" style="width:${(own-gok)/(g.length||1)*100}%"></i></div><ul class="list"><li><span class="grow">Falta pegar</span><b class="num">${g.length-own}</b></li><li><span class="grow">Já comprados</span><b class="num">${gok}</b></li>${me?`<li><span class="grow">Com você</span><b class="num">${mine}</b></li>`:''}</ul>`;
  const L=exps(),bal=balances(L),tot=L.filter(x=>x.k!=='a').reduce((s,x)=>s+x.v,0),st=settle(bal);const mb=me?bal[me]:0;
  $('#o-exp').innerHTML=`<div class="ph"><h2>Contas</h2><a href="#contas">Abrir</a></div><span class="big">${fm0(tot)}<small>gastos</small></span><ul class="list">${me?`<li><span class="grow">Seu saldo</span><b class="num ${mb>0?'pos':mb<0?'neg':''}">${mb>0?'+':mb<0?'−':''}${fm(Math.abs(mb))}</b></li>`:''}<li><span class="grow">Lançamentos</span><b class="num">${L.filter(x=>x.k!=='a').length}</b></li><li><span class="grow">Pix pra zerar</span><b class="num">${st.length}</b></li></ul>`;
  const now=new Date();const all=[];DAYS.forEach(d=>d.m.forEach(m=>all.push({...m,d:d.d,at:new Date(d.dt.getFullYear(),d.dt.getMonth(),d.dt.getDate(),m.h)})));
@@ -1217,7 +1221,7 @@ function rSteps(){const el=$('#paysteps'),today=sod(new Date());
 const IC1='<svg viewBox="0 0 24 24"><circle cx="12" cy="7.8" r="3.3"/><path d="M5.8 20c.6-3.7 3.1-6 6.2-6s5.6 2.3 6.2 6"/></svg>';
 const IC3='<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="2.7"/><path d="M7.6 19.5c.5-3 2.3-4.8 4.4-4.8s3.9 1.8 4.4 4.8"/><circle cx="5.3" cy="10" r="2.1"/><path d="M1.8 18.6c.3-2.3 1.6-3.7 3.4-3.9"/><circle cx="18.7" cy="10" r="2.1"/><path d="M22.2 18.6c-.3-2.3-1.6-3.7-3.4-3.9"/></svg>';
 const isInd=t=>NEED.some(n=>slug(n)===slug(t))||IND.has(slug(t)),isKnown=t=>isInd(t)||SUG.some(n=>slug(n)===slug(t));
-const kd=t=>!isKnown(t)?'':isInd(t)?`<span class="kd" title="Individual: cada um leva o seu" role="img" aria-label="individual">${IC1}</span>`:`<span class="kd k3" title="Coletivo: um leva pra todo mundo" role="img" aria-label="coletivo">${IC3}</span>`;
+const kd=(t,k)=>{const i=isKnown(t)?isInd(t):k==='i'?true:k==='c'?false:null;return i===null?'':i?`<span class="kd" title="Individual: cada um leva o seu" role="img" aria-label="individual">${IC1}</span>`:`<span class="kd k3" title="Coletivo: um leva pra todo mundo" role="img" aria-label="coletivo">${IC3}</span>`};
 function rBring(){const it=bitems();
  const holders=t=>P.map(p=>p.id).filter(id=>it.some(x=>x.who===id&&slug(x.t)===slug(t)));
  $('#bneed').innerHTML=NEED.map(t=>{const hs=holders(t),mine=!!me&&hs.includes(me);return `<button class="chip need${mine?' on':''}" data-act="bneed" data-t="${esc(t)}" aria-pressed="${mine}">${mine?`<span class="ok">${CHK}</span>`:'<span class="plus" aria-hidden="true">+</span>'}${esc(t)}${kd(t)}${hs.length?` <span class="cnt">· ${hs.length}</span>`:''}</button>`}).join('');
@@ -1225,10 +1229,10 @@ function rBring(){const it=bitems();
   if(!hs.length)return `<button class="chip" data-act="bsug" data-t="${esc(t)}"><span class="plus" aria-hidden="true">+</span>${esc(t)}${kd(t)}</button>`;
   return `<span class="chip on multi${mine?' mine':''}"><span class="avs">${hs.map(id=>av(id,'sm')).join('')}</span>${esc(t)}${kd(t)}<span class="cnt">· ${hs.length===1?esc(PM[hs[0]].n):hs.length+' pessoas'}</span>${mine?'':`<button class="plus2" data-act="bsug" data-t="${esc(t)}" aria-label="Eu também levo ${esc(t)}" title="Eu também levo">+</button>`}</span>`}).join('');
  clampSug();
- $('#bgrid').innerHTML=P.map(p=>{const m=it.filter(x=>x.who===p.id);return `<article class="p bcol c3${p.id===me?' me':''}"><div class="ph">${av(p.id)}<h2>${esc(p.n)}</h2><small>${m.length?plural(m.length,'item','itens'):''}</small></div>${m.length?`<ul class="list">${m.map(x=>`<li><span class="grow"><span>${esc(x.t)}${kd(x.t)}</span></span>${x.who===me?`<button class="x" data-act="bdel" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Ainda nada por aqui.</p>'}</article>`}).join('');
+ $('#bgrid').innerHTML=P.map(p=>{const m=it.filter(x=>x.who===p.id);return `<article class="p bcol c3${p.id===me?' me':''}"><div class="ph">${av(p.id)}<h2>${esc(p.n)}</h2><small>${m.length?plural(m.length,'item','itens'):''}</small></div>${m.length?`<ul class="list">${m.map(x=>`<li><span class="grow"><span>${esc(x.t)}${kd(x.t,x.k)}</span></span>${x.who===me?`<button class="x" data-act="bdel" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</li>`).join('')}</ul>`:'<p class="empty">Ainda nada por aqui.</p>'}</article>`}).join('');
  $('#n-bring').textContent=it.length||'';
 }
-function addBring(t){if(!ok())return;const id=rid();put('bring',id,{t:t.slice(0,80),who:me,at:Date.now()}).then(r=>{if(r)evt('bring',id);if(r)toast(`Anotado: você leva ${t}.`,()=>del('bring',id))})}
+function addBring(t,k){if(!ok())return;const id=rid();const o={t:t.slice(0,80),who:me,at:Date.now()};if(k)o.k=k;put('bring',id,o).then(r=>{if(r)evt('bring',id);if(r)toast(`Anotado: você leva ${t}.`,()=>del('bring',id))})}
 
 const CHV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function rMeals(){
@@ -1309,20 +1313,20 @@ document.getElementById('avfile').addEventListener('change',async e=>{const f=e.
   if(document.activeElement!==st)return;const m={ArrowLeft:[10,0],ArrowRight:[-10,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[e.key];
   if(m){e.preventDefault();CR.ox+=m[0];CR.oy+=m[1];crPaint()}else if(e.key==='+'||e.key==='='){e.preventDefault();crZoom(CR.z*1.15)}else if(e.key==='-'){e.preventDefault();crZoom(CR.z/1.15)}
   else if(e.key==='Enter'){e.preventDefault();crSave()}},true)})();
-function rGroc(){const all=gitems();const own=all.filter(x=>x.who).length,okn=all.filter(x=>x.ok).length,mine=all.filter(x=>me&&x.ws.includes(me)).length;
- $('#k-gall').textContent=all.length;$('#k-gown').innerHTML=`${own}<small>${all.length-own} sem dono</small>`;$('#k-gok').innerHTML=`${okn}<small>${Math.round(okn/(all.length||1)*100)}%</small>`;$('#k-gme').textContent=me?mine:'–';
+function rGroc(){const all=gitems();const own=all.filter(x=>!gpend(x)).length,okn=all.filter(x=>x.ok).length,mine=all.filter(x=>me&&x.ws.includes(me)).length;
+ $('#k-gall').textContent=all.length;$('#k-gown').innerHTML=`${own}<small>${all.length-own} faltando</small>`;$('#k-gok').innerHTML=`${okn}<small>${Math.round(okn/(all.length||1)*100)}%</small>`;$('#k-gme').textContent=me?mine:'–';
  if(gf==='pp'){const ci=x=>GCATS.indexOf(x.c);const ord=me?[me,...P.map(p=>p.id).filter(i=>i!==me)]:P.map(p=>p.id);
   const hd='<div class="ghd" aria-hidden="true"><span>Comprou?</span><span>Quem leva</span></div>';
   const card=(cls,sty,head,items,empty)=>`<article class="p gpp${cls}"${sty}><div class="ph"><h2>${head}</h2></div>${items.length?hd+`<div>${items.sort((a,b)=>ci(a)-ci(b)).map(gi).join('')}</div>`:`<p class="sub">${empty}</p>`}</article>`;
-  const free=all.filter(x=>!x.ws.length);
+  const free=all.filter(gpend);
   const cnt=id=>all.filter(x=>x.ws.includes(id)).length;
   const withIt=ord.filter(id=>id===me||cnt(id)).sort((a,b)=>(b===me)-(a===me)||cnt(b)-cnt(a)),none=ord.filter(id=>id!==me&&!cnt(id));
   $('#glist').innerHTML=withIt.map(id=>{const p=PM[id],it=all.filter(x=>x.ws.includes(id)),okc=it.filter(x=>x.ok).length;
    return card('',` style="--c:${p.c}"`,`${av(id)}<span><span class="nm">${esc(id===me?p.n+' (você)':p.n)}</span> <small class="gps">${it.length?plural(it.length,'item','itens')+(okc?` · ${okc} comprado${okc>1?'s':''}`:''):''}</small></span>`,it,id===me?'Nada com você ainda. Toque em “Eu levo” nos itens que vai comprar.':'Nada marcado ainda.')}).join('')
    +(none.length?`<article class="p gpp"><div class="ph"><h2>Ainda não pegaram nada <small class="gps">${none.length}</small></h2></div><div class="gnone">${none.map(id=>`<span style="--c:${PM[id].c}">${av(id,'sm')}${esc(PM[id].n)}</span>`).join('')}</div></article>`:'')
-   +card(' free','',`<span class="av">?</span><span>Ainda sem dono <small class="gps">${plural(free.length,'item','itens')}</small></span>`,free,'Tudo tem dono.');
+   +card(' free','',`<span class="av">?</span><span>Falta pegar <small class="gps">${plural(free.length,'item','itens')}</small></span>`,free,'Tudo tem dono.');
   $$('#gseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===gf));$('#n-groc').textContent=own+'/'+all.length;return}
- const f=all.filter(x=>gf==='all'||(gf==='free'&&!x.who)||(gf==='mine'&&!!me&&x.ws.includes(me))||(gf==='todo'&&!x.ok));
+ const f=all.filter(x=>gf==='all'||(gf==='free'&&gpend(x))||(gf==='mine'&&!!me&&x.ws.includes(me))||(gf==='todo'&&!x.ok));
  $('#glist').innerHTML=GCATS.map(c=>{const r=f.filter(x=>x.c===c);return r.length?`<article class="p"><div class="ph"><h2>${esc(c)} <small>${r.length}</small></h2></div><div class="ghd" aria-hidden="true"><span>Comprou?</span><span>Quem leva</span></div><div>${r.map(gi).join('')}</div></article>`:''}).join('')||`<article class="p"><p class="empty">${gf==='mine'?(me?'Nada com você ainda. Toque em “Eu levo” nos itens que vai comprar.':'Escolha quem é você pra ver sua lista.'):'Nada nesse filtro.'}</p></article>`;
  $$('#gseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===gf));
  $('#n-groc').textContent=own+'/'+all.length;
@@ -1498,7 +1502,7 @@ const H={
  gedit:b=>{const id=b.dataset.id;gEdit=gEdit===id?null:id;rGroc()},
  gdone:()=>{gEdit=null;rGroc()},
  gleave:b=>{gEdit=null;H.gwho(b)},
- gp:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st||!x.parts||!(me in x.parts))return;let v=r2(x.parts[me]+d*x.st);if(v<x.st)v=x.st;if(v===x.parts[me])return;const c=gcur(id);const W={};const W0=c.wq&&typeof c.wq==='object'?c.wq:{};x.ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});W[me]=v;c.wq=W;const base=pq(x.q0).n,n=r2(x.nq+v-x.parts[me]);if(n===base)delete c.n;else c.n=n;put('groc',id,c)},
+ gp:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st||!x.parts||!(me in x.parts))return;let v=r2(x.parts[me]+d*x.st);if(v<x.st)v=x.st;if(v===x.parts[me])return;const c=gcur(id);const W={};const W0=c.wq&&typeof c.wq==='object'?c.wq:{};x.ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});W[me]=v;c.wq=W;const base=pq(x.q0).n,n=r2(Math.max(x.nq,x.nq-x.left-x.parts[me]+v));if(n===base)delete c.n;else c.n=n;put('groc',id,c)},
  gq:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st)return;const c=gcur(id);let n=Math.round((x.nq+d*x.st)*100)/100;if(n<x.st)n=x.st;if(n===x.nq)return;if(n===pq(x.q0).n)delete c.n;else c.n=n;put('groc',id,c)},
  gok:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c},x=gitems().find(y=>y.id===id);c.ok=!c.ok;
   // Quem marca como comprado um item sem dono passa a levar o item.
@@ -1522,7 +1526,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden||!pixAt||Da
  setTimeout(()=>toast(`Fez o Pix da parcela de ${MON[i]} (${fm(INST[i])})?`,()=>H.pay({dataset:{p:me,i:String(i)}}),'Já fiz'),400)});
 document.addEventListener('keydown',e=>{if(!$('#lb').hidden){if(e.key==='Escape')H.lbclose();else if(e.key==='ArrowRight')lbGo(lbi+1);else if(e.key==='ArrowLeft')lbGo(lbi-1)}else if(!$('#pk').hidden&&PK.step==='photo'){if(e.key==='Escape')H.pklater()}else if(!$('#pk').hidden&&PK.step!=='list'&&/^[0-9]$/.test(e.key)){pkDigit(e.key)}else if(!$('#pk').hidden&&PK.step!=='list'&&e.key==='Backspace'){H.pdel()}else if(e.key==='Escape'&&mOpen){const id=mOpen;mOpen=null;rMeals();const b=$(`.mdd[data-m="${id}"]`);if(b)b.focus()}else if(e.key==='Escape'){if(!$('#pk').hidden){if(PK.step!=='list'&&!PK.change)pick();else $('#pk').hidden=true}else if(chatOn){chatOpen(false,true)}else if(!$('#fabm').hidden){fabOpen(false);$('#fab').focus()}else if($('.side').classList.contains('open')){navOpen(false);$('#burger').focus()}}});
 $('#pk').addEventListener('click',e=>{if(e.target===$('#pk')&&(PK.step==='list'||PK.change))$('#pk').hidden=true});
-$('#bform').addEventListener('submit',e=>{e.preventDefault();const t=$('#bt').value.trim();if(!t)return;const h=bitems().find(x=>slug(x.t)===slug(t));if(h&&h.who!==me)toast(`Atenção: ${PM[h.who].n} também leva isso.`);addBring(t);$('#bt').value=''});
+$('#bform').addEventListener('submit',e=>{e.preventDefault();const t=$('#bt').value.trim();if(!t)return;const h=bitems().find(x=>slug(x.t)===slug(t));if(h&&h.who!==me)toast(`Atenção: ${PM[h.who].n} também leva isso.`);addBring(t,isKnown(t)?null:bK);$('#bt').value=''});
+let bK='c';$('#bk').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;bK=b.dataset.k;$$('#bk button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
 $('#gform').addEventListener('submit',e=>{e.preventDefault();const t=$('#gt').value.trim();if(!t||!ok())return;{const ex=gitems().find(x=>slug(x.t)===slug(t));if(ex){toast(`${ex.t} já tá na lista, em ${ex.c}.`);return}}const id='c-'+rid();put('groc',id,{t,q:$('#gq').value.trim(),c:$('#gc').value,cu:1,by:me,at:Date.now()}).then(r=>{if(r){evt('groc',id);toast(`${t} entrou na lista.`);$('#gt').value='';$('#gq').value=''}})});
 $('#ev').addEventListener('input',eprev);
 function ac(inp,src){const w=document.createElement('div');w.className='acw';inp.parentNode.insertBefore(w,inp);w.appendChild(inp);
