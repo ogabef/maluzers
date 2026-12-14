@@ -598,6 +598,20 @@ button.tag{cursor:pointer;background:var(--accs);color:var(--acc)}
 .qty b.lf{color:#c2410c}
 .qty.mine{border-color:var(--acc);background:var(--accs)}.qty.mine b{color:var(--acc)}
 .gi.ok .qty b{text-decoration:line-through}
+/* Mercado: linha em duas faixas. Em cima nome e números; embaixo quem leva (foto + qtde) e, à direita, sua qtde + Eu levo */
+.gi{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"ck gt gt x" ". gps gct gct";column-gap:6px;row-gap:6px;align-items:center;padding:8px 0}
+.gi .ck{grid-area:ck;align-self:start}.gi .gt{grid-area:gt}.gi .x{grid-area:x;align-self:start}
+.gps2{grid-area:gps;display:flex;flex-wrap:wrap;gap:4px;min-width:0}
+.gct{grid-area:gct;display:flex;gap:6px;align-items:center;justify-self:end}
+.gst{display:flex;flex-wrap:wrap;gap:0 10px;font-size:12px;margin-top:1px}
+.gst em{font-style:normal;font-weight:620}.gst em.cp{color:var(--pos)}
+.gpl2{display:inline-flex;align-items:center;gap:5px;background:var(--soft);border-radius:999px;padding:2px 9px 2px 2px;font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+.gpl2 .av{width:24px;height:24px;border-radius:999px;font-size:11px}
+.gpl2.me{background:var(--accs);color:var(--acc)}
+.gi .claim svg{width:14px;height:14px;margin-right:3px}
+.gi .claim.on{border-style:solid;border-color:var(--acc);background:var(--accs);color:var(--acc);font-weight:620}
+.qty button:disabled{opacity:.3;cursor:default;background:none}
+.gi.ok .gt small{text-decoration:none}
 .gt small em{font-style:normal;color:var(--acc)}
 .gw{display:inline-flex;align-items:center;gap:4px;flex:none}
 .tag .avs .av{box-shadow:0 0 0 2px var(--soft)}
@@ -1106,12 +1120,14 @@ function payTot(){let conf=0,sent=0,nc=0,ns=0;PAYERS.forEach(p=>INST.forEach((v,
 function bitems(){return Object.entries(S.bring).map(([id,o])=>({id,...o})).filter(x=>PM[x.who]&&x.t).sort((a,b)=>(a.at||0)-(b.at||0))}
 function pq(q){const m=String(q||'').match(/^(\d+(?:,\d+)?)\s*(.*)$/);if(!m)return null;const n=parseFloat(m[1].replace(',','.'));if(!(n>0))return null;const u=m[2];return {n,u,st:/^g\b/.test(u)?100:(n%1?0.5:1)}}
 const fq=(n,u)=>String(Math.round(n*100)/100).replace('.',',')+(u?' '+u:'');
+const r2=n=>Math.round(n*100)/100;
 function gmk(id,c,t,q,o){const ws=(Array.isArray(o.ws)?o.ws:(o.who?[o.who]:[])).filter((x,i,a)=>PM[x]&&a.indexOf(x)===i);const p=pq(q);const nq=p?(typeof o.n==='number'&&o.n>0?o.n:p.n):null;
  let parts=null,left=null;
  if(p&&ws.length){const W=o.wq&&typeof o.wq==='object'?o.wq:{};const def=ws.filter(i=>typeof W[i]==='number'&&W[i]>=0&&isFinite(W[i]));const sumD=def.reduce((a,i)=>a+W[i],0);const und=ws.filter(i=>!def.includes(i));const share=und.length?Math.max(0,(nq-sumD)/und.length):0;
   parts={};ws.forEach(i=>parts[i]=def.includes(i)?W[i]:Math.round(share*100)/100);left=Math.round((nq-ws.reduce((a,i)=>a+parts[i],0))*100)/100}
- return {id,c,t,q:p?fq(nq,p.u):q,q0:q,u:p?p.u:'',st:p?p.st:0,nq,ed:!!p&&nq!==p.n,ws,who:ws[0]||null,ok:!!o.ok,parts,left}}
-const r2=n=>Math.round(n*100)/100;
+ // Recomendado é a sugestão da lista; total é a soma do que cada um pegou.
+ const rec=p?p.n:null,tot=parts?r2(ws.reduce((a,i)=>a+parts[i],0)):0;left=p?r2(rec-tot):null;
+ return {id,c,t,q:p?fq(rec,p.u):q,q0:q,u:p?p.u:'',st:p?p.st:0,nq:rec,rec,tot,ws,who:ws[0]||null,ok:!!o.ok,parts,left}}
 // Pendente: ninguém pegou, ou quem pegou só levou parte.
 const gpend=x=>!x.ws.length||x.left>0;
 let gEdit=null;
@@ -1243,21 +1259,20 @@ function rMeals(){
  const l=$('.mdl [aria-selected=true]')||$('.mdl button');if(l&&mOpen)l.focus({preventScroll:true});
 }
 
-function gi(x){const mine=!!me&&x.ws.includes(me),n=x.ws.length,avs=`<span class="avs">${x.ws.map(id=>av(id,'sm')).join('')}</span>`;let own;
- const split=!!x.parts&&(n>1||x.left!==0);
- if(!n)own=`<button class="claim" data-act="gwho" data-id="${esc(x.id)}">Eu levo</button>`;
- else if(mine&&x.st)own=`<button class="tag" data-act="gedit" data-id="${esc(x.id)}" aria-expanded="${gEdit===x.id}" aria-label="Sua parte de ${esc(x.t)}: ${esc(fq(x.parts[me],x.u))}. Toque pra ajustar." title="Ajustar">${avs}</button>`;
- else if(mine)own=`<button class="tag" data-act="gwho" data-id="${esc(x.id)}" aria-label="${n>1?`Você e mais ${n-1} levam`:'Você leva'} ${esc(x.t)}. Toque pra sair." title="Toque pra sair">${avs}×</button>`;
- else own=`<span class="gw"><span class="tag" title="${x.ws.map(id=>esc(PM[id].n)).join(', ')}">${avs}</span><button class="plus2" data-act="gwho" data-id="${esc(x.id)}" aria-label="Eu também levo ${esc(x.t)}" title="Eu também levo">+</button></span>`;
- const p=x.st?pq(x.q0):null;
- const lf=x.left>0?` · <em class="lf">falta ${esc(fq(x.left,''))}</em>`:x.left<0?` · <em>sobra ${esc(fq(-x.left,''))}</em>`:'';
- const nb=x.ok&&!n?` · <em class="snd">comprado, sem dono</em>`:'';
- const sub=(p?(n?`Total ${esc(fq(x.nq,p.u))}${split?` · ${x.ws.map(id=>`${esc(PM[id].n)} ${esc(fq(x.parts[id],''))}`).join(' · ')}${lf}`:''}`:esc(p.u||'unidades')):esc(x.q))+nb;
- const myq=mine&&x.st&&x.parts&&(me in x.parts);
- const qty=!x.st?'':myq?`<span class="qty mine" title="Sua parte"><button data-act="gp" data-id="${esc(x.id)}" data-d="-1" aria-label="Diminuir sua parte de ${esc(x.t)}">−</button><b aria-label="Sua parte: ${esc(fq(x.parts[me],x.u))}">${esc(fq(x.parts[me],''))}</b><button data-act="gp" data-id="${esc(x.id)}" data-d="1" aria-label="Aumentar sua parte de ${esc(x.t)}">+</button></span>`:x.st?`<span class="qty${x.ed?' ed':''}"><button data-act="gq" data-id="${esc(x.id)}" data-d="-1" aria-label="Menos ${esc(x.t)} no total">−</button>${x.left>0?`<b class="lf" aria-label="Falta ${esc(fq(x.left,x.u))} de ${esc(x.q)}" title="Falta ${esc(fq(x.left,x.u))} de ${esc(x.q)}">${esc(fq(x.left,''))}</b>`:`<b aria-label="Total: ${esc(x.q)}">${esc(fq(x.nq,''))}</b>`}<button data-act="gq" data-id="${esc(x.id)}" data-d="1" aria-label="Mais ${esc(x.t)} no total">+</button></span>`:'';
- const ed=gEdit===x.id&&mine&&x.st;
- const part=ed?`<div class="gpart"><span class="gpl">Total do grupo</span><span class="qty"><button data-act="gq" data-id="${esc(x.id)}" data-d="-1" aria-label="Menos ${esc(x.t)} no total">−</button><b>${esc(fq(x.nq,''))}</b><button data-act="gq" data-id="${esc(x.id)}" data-d="1" aria-label="Mais ${esc(x.t)} no total">+</button></span><small>${esc(x.u||'unidades')}${x.ed?` (sugestão: ${esc(fq(pq(x.q0).n,''))})`:''} · você leva ${esc(fq(x.parts[me],''))}${x.left>0?` · <em class="lf">falta ${esc(fq(x.left,''))}</em>`:x.left<0?` · sobra ${esc(fq(-x.left,''))}`:' · completo'}</small><span class="gpb"><button class="btn sm" data-act="gleave" data-id="${esc(x.id)}">Não levo mais</button><button class="btn sm pri" data-act="gdone">Pronto</button></span></div>`:'';
- return `<div class="gi${x.ok?' ok':''}${ed?' edit':''}"><button class="ck" data-act="gok" data-id="${esc(x.id)}" role="checkbox" aria-checked="${x.ok}" aria-label="Já comprei: ${esc(x.t)}" title="${x.ok?'Comprado. Toque pra desmarcar':'Já comprei'}">${CHK}</button><span class="gt">${esc(x.t)}<small>${sub}</small></span>${qty}${own}<button class="x" data-act="ghide" data-id="${esc(x.id)}" aria-label="Tirar da lista: ${esc(x.t)}">×</button>${part}</div>`}
+function gi(x){const mine=!!me&&x.ws.includes(me),n=x.ws.length,id=esc(x.id);
+ const my=mine&&x.parts?x.parts[me]:0;
+ // Linha 1: nome. Linha 2: recomendado · total · falta.
+ let stat;
+ if(x.st){const lf=x.left>0?`<em class="lf">Falta ${esc(fq(x.left,''))}</em>`:`<em class="cp">Completo</em>`;
+  stat=`<span>Recomendado ${esc(fq(x.rec,x.u))}</span><span>Total ${esc(fq(x.tot,''))}</span>${lf}`}
+ else stat=`<span>${esc(x.q)}</span>`;
+ if(x.ok&&!n)stat+=`<em class="snd">comprado, sem dono</em>`;
+ // Pílulas: foto + quantidade de cada um
+ const pills=x.ws.map(i=>`<span class="gpl2${i===me?' me':''}" title="${esc(PM[i].n)}${x.parts?': '+esc(fq(x.parts[i],x.u)):''}">${av(i,'sm')}${x.parts?`<b>${esc(fq(x.parts[i],''))}</b>`:''}</span>`).join('');
+ // Controles: sua quantidade + Eu levo
+ const step=x.st?`<span class="qty${mine?' mine':''}" title="Quanto você leva"><button data-act="gme" data-id="${id}" data-d="-1" aria-label="Levar menos ${esc(x.t)}"${mine?'':' disabled'}>−</button><b aria-label="Você leva ${esc(fq(my,x.u))}">${esc(fq(my,''))}</b><button data-act="gme" data-id="${id}" data-d="1" aria-label="Levar mais ${esc(x.t)}">+</button></span>`:'';
+ const take=`<button class="claim${mine?' on':''}" data-act="gwho" data-id="${id}" aria-pressed="${mine}" title="${mine?'Toque pra sair':x.st&&x.left>0?'Pega o que falta':'Pôr na sua lista'}">${mine?CHK+'Eu levo':'Eu levo'}</button>`;
+ return `<div class="gi${x.ok?' ok':''}"><button class="ck" data-act="gok" data-id="${id}" role="checkbox" aria-checked="${x.ok}" aria-label="Já comprei: ${esc(x.t)}" title="${x.ok?'Comprado. Toque pra desmarcar':'Já comprei'}">${CHK}</button><span class="gt">${esc(x.t)}<small class="gst">${stat}</small></span>${n?`<span class="gps2">${pills}</span>`:''}<span class="gct">${step}${take}</span><button class="x" data-act="ghide" data-id="${id}" aria-label="Tirar da lista: ${esc(x.t)}">×</button></div>`}
 let sugOpen=false;const SMQ=matchMedia('(max-width:1000px)');
 function clampSug(){const el=$('#bsug'),bt=$('#bmore');if(!el||!bt||!el.offsetParent)return;const kids=[...el.children];
  const free=()=>{el.style.maxHeight='';el.classList.remove('clip');kids.forEach(k=>k.inert=false)};
@@ -1335,6 +1350,9 @@ function rGroc(){const all=gitems();const own=all.filter(x=>!gpend(x)).length,ok
  $('#n-groc').textContent=own+'/'+all.length;
 }
 function gcur(id){return {...(S.groc[id]||{})}}
+function gSet(x,v){const c=gcur(x.id);let ws=x.ws.filter(i=>i!==me);if(v===null||v>0)ws=[...ws,me];
+ if(x.st){const W={};ws.forEach(i=>W[i]=i===me?v:(x.parts?x.parts[i]:x.rec));if(ws.length)c.wq=W;else delete c.wq;delete c.n}
+ c.ws=ws;delete c.who;return put('groc',x.id,c)}
 
 function rExp(){const L=exps(),bal=balances(L);const tot=L.filter(x=>x.k!=='a').reduce((s,x)=>s+x.v,0);const st=settle(bal);
  $('#k-etot').textContent=fm(tot);$('#k-eavg').textContent=fm(Math.round(tot/8));
@@ -1432,7 +1450,7 @@ function pDetail(id){const d=pdata(id),p=PM[id],self=id===me,G=me==='gabe',today
  const who=self?'você':p.n;
  const ex=`<span class="big">${sgn(d.bal)}<small>${d.bal>0?'recebe':d.bal<0?'deve':'zerado'}</small></span>${d.st.length?`<ul class="list">${d.st.map(x=>`<li>${av(x.f===id?x.t:x.f,'sm')}<span class="grow">${x.f===id?`${self?'Você paga':esc(p.n)+' paga'} pra ${esc(PM[x.t].n)}`:`${esc(PM[x.f].n)} paga pra ${esc(who)}`}</span><b class="num">${fm(x.v)}</b></li>`).join('')}</ul>`:''}<p class="sub">${d.spent.length?`Pagou ${plural(d.spent.length,'gasto','gastos')} do grupo, ${fm(d.spent.reduce((a,x)=>a+x.v,0))} no total.`:'Nenhum gasto lançado no nome.'}</p>`;
  const br=d.bring.length?`<ul class="list">${d.bring.map(x=>`<li><span class="grow">${esc(x.t)}</span></li>`).join('')}</ul>`:`<p class="empty">Nada anotado ainda.</p>`;
- const gr=d.groc.length?`<p class="sub">${d.groc.filter(x=>x.ok).length} de ${d.groc.length} comprados</p><ul class="list">${d.groc.map(x=>`<li><span style="color:${x.ok?'var(--pos)':'var(--line)'}">${CHK}</span><span class="grow" style="${x.ok?'text-decoration:line-through;color:var(--mute)':''}">${esc(x.t)}<small>${esc(x.parts&&x.ws.length>1?`${fq(x.parts[id],x.u)} de ${x.q}`:x.q)}</small></span></li>`).join('')}</ul>`:`<p class="empty">Nenhum item da lista ainda.</p>`;
+ const gr=d.groc.length?`<p class="sub">${d.groc.filter(x=>x.ok).length} de ${d.groc.length} comprados</p><ul class="list">${d.groc.map(x=>`<li><span style="color:${x.ok?'var(--pos)':'var(--line)'}">${CHK}</span><span class="grow" style="${x.ok?'text-decoration:line-through;color:var(--mute)':''}">${esc(x.t)}<small>${esc(x.parts?fq(x.parts[id],x.u):x.q)}</small></span></li>`).join('')}</ul>`:`<p class="empty">Nenhum item da lista ainda.</p>`;
  const ml=d.meals.length?`<ul class="list">${d.meals.map(m=>`<li><span class="grow"><b style="font-weight:620">${esc(m.t)}</b><small>${esc(m.d)} · ${esc(m.k.toLowerCase())}</small></span></li>`).join('')}</ul>`:`<p class="empty">Não tá em nenhuma cozinha ainda.</p>`;
  const mu=(d.lk.length||d.mySongs.length||d.voted.length)?`<ul class="list">${d.lk.map(x=>`<li><span class="grow"><a href="${esc(x.u)}" target="_blank" rel="noopener" style="font-weight:620;text-decoration:none">${esc(x.t)}</a><small>${esc(kind(x.u))}</small></span></li>`).join('')}${d.mySongs.map(x=>`<li><span class="grow">${esc(x.t)}<small>sugeriu pra meia-noite · ${plural(x.v.length,'voto','votos')}</small></span></li>`).join('')}${d.voted.filter(x=>x.who!==id).map(x=>`<li><span class="grow">${esc(x.t)}<small>votou</small></span></li>`).join('')}</ul>`:`<p class="empty">Nenhum link nem música ainda.</p>`;
  return `<div class="bento">${idc}${card('c8','Pagamentos','pagamentos',pay)}${card('c4','Contas','contas',ex)}${card('c4','Itens que leva','levar',br)}${card('c4','Mercado','mercado',gr)}${card('c6','Cozinha','cardapio',ml)}${card('c6','Trilha','trilha',mu)}</div>`}
@@ -1494,26 +1512,21 @@ const H={
  bdel:b=>{const id=b.dataset.id,o=S.bring[id];if(!o||!ok())return;del('bring',id).then(r=>{if(r)toast(`Removido: ${o.t}.`,()=>put('bring',id,o))})},
  cook:b=>{if(!ok())return;const id=b.dataset.m+'__'+me;if(S.cook[id])del('cook',id);else put('cook',id,{m:b.dataset.m,p:me,at:Date.now()}).then(r=>{if(r)evt('cook',id);if(r)toast('Valeu! Você tá na cozinha dessa.')})},
  gf:b=>{gf=b.dataset.f;rGroc()},
- gwho:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),x=gitems().find(y=>y.id===id);let ws=(Array.isArray(c.ws)?c.ws:(c.who?[c.who]:[])).filter(v=>PM[v]);const had=ws.includes(me);
-  const W0=c.wq&&typeof c.wq==='object'?c.wq:{};const W={};
-  // Quem entra soma a própria parte ao total; quem sai tira a sua. Ninguém perde a parte que já tinha.
-  const base=x&&x.st?pq(x.q0).n:0,setN=n=>{n=Math.max(x.st,r2(n));if(n===base)delete c.n;else c.n=n};let add=0,fill=0;
-  if(had){const many=ws.length>1;ws=ws.filter(v=>v!==me);ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});if(x&&x.st&&x.parts&&many)setN(Math.min(x.nq,Math.max(x.nq-x.parts[me],base)))}
-  else{ws=[...ws,me];ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});if(x&&x.st&&ws.length>1){if(x.left>0){add=x.left;W[me]=add;fill=1}else{add=x.st;W[me]=add;setN(x.nq+add)}gEdit=id}}
-  if(Object.keys(W).length)c.wq=W;else delete c.wq;
-  c.ws=ws;delete c.who;put('groc',id,c).then(r=>{if(r&&!had)toast(fill?`Anotado: você leva o que faltava (${fq(add,x.u)}). Ajuste sua parte se quiser.`:add?`Anotado: você leva mais ${fq(add,x.u)}. Ajuste sua parte.`:ws.length>1?'Anotado: você também leva.':'Anotado na sua lista.')})},
- gedit:b=>{const id=b.dataset.id;gEdit=gEdit===id?null:id;rGroc()},
- gdone:()=>{gEdit=null;rGroc()},
- gleave:b=>{gEdit=null;H.gwho(b)},
- gp:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st||!x.parts||!(me in x.parts))return;let v=r2(x.parts[me]+d*x.st);if(v<x.st)v=x.st;if(v===x.parts[me])return;const c=gcur(id);const W={};const W0=c.wq&&typeof c.wq==='object'?c.wq:{};x.ws.forEach(i=>{if(typeof W0[i]==='number')W[i]=W0[i]});W[me]=v;c.wq=W;const base=pq(x.q0).n,n=r2(Math.max(x.nq,x.nq-x.left-x.parts[me]+v));if(n===base)delete c.n;else c.n=n;put('groc',id,c)},
- gq:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st)return;const c=gcur(id);let n=Math.round((x.nq+d*x.st)*100)/100;if(n<x.st)n=x.st;if(n===x.nq)return;if(n===pq(x.q0).n)delete c.n;else c.n=n;put('groc',id,c)},
+ gwho:b=>{if(!ok())return;const id=b.dataset.id,x=gitems().find(y=>y.id===id);if(!x)return;const prev=gcur(id);
+  if(x.ws.includes(me)){gSet(x,0).then(r=>{if(r)toast('Você saiu desse item.',()=>put('groc',id,prev))});return}
+  const v=x.st?(x.left>0?x.left:x.st):null;
+  gSet(x,v).then(r=>{if(r){evt('groc',id);toast(v?`Anotado: você leva ${fq(v,x.u)}.`:'Anotado na sua lista.')}})},
+ gme:b=>{if(!ok())return;const id=b.dataset.id,d=+b.dataset.d,x=gitems().find(y=>y.id===id);if(!x||!x.st)return;const prev=gcur(id);
+  const had=x.ws.includes(me),my=had&&x.parts?x.parts[me]:0,v=r2(my+d*x.st);if(v<0||(!had&&d<0))return;
+  gSet(x,v).then(r=>{if(!r)return;if(!had)evt('groc',id);if(v<=0)toast('Você saiu desse item.',()=>put('groc',id,prev))})},
+ gedit:()=>{},gdone:()=>{},gleave:b=>H.gwho(b),gp:b=>H.gme(b),gq:()=>{},
  gok:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c},x=gitems().find(y=>y.id===id);c.ok=!c.ok;
   // Quem marca como comprado um item sem dono passa a levar o item.
   const claim=c.ok&&x&&!x.ws.length;if(claim){c.ws=[me];delete c.who}
   if(c.ok)c.okby=me;else delete c.okby;
   put('groc',id,c).then(r=>{if(r&&claim)toast('Comprado e anotado na sua lista.',()=>put('groc',id,prev))})},
- ghide:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c};c.hid=1;put('groc',id,c).then(r=>{if(r)toast('Item tirado da lista.',()=>put('groc',id,prev))})},
- gcopy:()=>{if(!me){pick();return}const m=gitems().filter(x=>x.ws.includes(me));if(!m.length){toast('Você ainda não pegou nenhum item da lista.');return}copy('Mercado · Réveillon Maluzers\n'+m.map(x=>`${x.ok?'[x]':'[ ]'} ${x.t} (${x.parts&&x.ws.length>1?`${fq(x.parts[me],x.u)} de ${x.q}`:x.q})`).join('\n'),`Sua lista com ${m.length} itens foi copiada.`)},
+ ghide:b=>{if(!ok())return;const id=b.dataset.id,c=gcur(id),prev={...c},x=gitems().find(y=>y.id===id);const oth=x?x.ws.filter(i=>i!==me):[];if(oth.length&&me!=='gabe'){toast(`${oth.map(i=>PM[i].n).join(' e ')} já ${oth.length>1?'levam':'leva'} esse item. Só dá pra tirar da lista depois que ninguém mais levar.`);return}c.hid=1;put('groc',id,c).then(r=>{if(r)toast('Item tirado da lista.',()=>put('groc',id,prev))})},
+ gcopy:()=>{if(!me){pick();return}const m=gitems().filter(x=>x.ws.includes(me));if(!m.length){toast('Você ainda não pegou nenhum item da lista.');return}copy('Mercado · Réveillon Maluzers\n'+m.map(x=>`${x.ok?'[x]':'[ ]'} ${x.t} (${x.parts?`${fq(x.parts[me],x.u)}`:x.q})`).join('\n'),`Sua lista com ${m.length} itens foi copiada.`)},
  ew:b=>{const p=b.dataset.p;ew.has(p)?ew.delete(p):ew.add(p);b.setAttribute('aria-pressed',ew.has(p));eprev()},
  eall:()=>{const all=ew.size===8;P.forEach(p=>all?ew.delete(p.id):ew.add(p.id));$$('#ewho .chip').forEach(c=>c.setAttribute('aria-pressed',ew.has(c.dataset.p)));eprev()},
  eset:b=>{if(!ok())return;const f=b.dataset.f,t=b.dataset.t,v=+b.dataset.v;const id=rid();put('exp',id,{d:'Acerto',v,p:f,w:[t],k:'a',at:Date.now(),by:me}).then(r=>{if(r)toast(`Registrado: ${PM[f].n} pagou ${fm(v)} pra ${PM[t].n}.`,()=>del('exp',id))})},
