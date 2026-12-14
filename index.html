@@ -858,7 +858,12 @@ const Q={};
 function chain(k,fn){const p=(Q[k]||Promise.resolve()).catch(()=>{}).then(fn);Q[k]=p;return p}
 function ok(){if(!me){pick();return false}if(mode!=='wait'&&!pinLoaded){toast('Ainda conectando. Tenta de novo em instantes.');return false}if(pinLoaded&&!valid(me)){checkMe();return false}if(ro){toast('Seu acesso é só de leitura. Peça pro Gabe te convidar como editor.');return false}if(mode==='wait'){toast('Ainda conectando. Tenta de novo em instantes.');return false}return true}
 function fail(e){toast(navigator.onLine===false?'Sem internet: não salvou. Tenta de novo quando voltar.':'Não deu pra salvar agora. Tenta de novo.')}
-async function sbw(c,id,o){const q=o===null?db.from('docs').delete().eq('col',c).eq('id',id):db.from('docs').upsert({col:c,id,data:o,updated_at:new Date().toISOString()});const {error}=await q;if(error)throw error}
+// by_pid: quem fez a mudança (vai pro histórico que só o Gabe vê no Supabase).
+async function sbw(c,id,o){const by=me||(c==='pin'?id:null),at=new Date().toISOString();
+ if(o===null){await db.from('docs').update({by_pid:by,updated_at:at}).eq('col',c).eq('id',id);const {error}=await db.from('docs').delete().eq('col',c).eq('id',id);if(error)throw error;return}
+ const row={col:c,id,data:o,by_pid:by,updated_at:at};let r=await db.from('docs').upsert(row);
+ if(r.error&&/by_pid/.test(r.error.message||'')){delete row.by_pid;r=await db.from('docs').upsert(row)}
+ if(r.error)throw r.error}
 async function put(c,id,o){if(mode==='local'){S[c][id]=o;saveLocal();render();return true}const had=id in S[c],prev=S[c][id];S[c][id]=o;render();try{await chain(c+'/'+id,()=>sbw(c,id,o));return true}catch(e){if(had)S[c][id]=prev;else delete S[c][id];render();fail(e);return false}}
 async function del(c,id){if(mode==='local'){delete S[c][id];saveLocal();render();return true}const had=id in S[c],prev=S[c][id];delete S[c][id];render();try{await chain(c+'/'+id,()=>sbw(c,id,null));return true}catch(e){if(had)S[c][id]=prev;render();fail(e);return false}}
 
