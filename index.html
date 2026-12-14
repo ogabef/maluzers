@@ -1111,7 +1111,7 @@ function cooks(mid){const ck=Object.values(S.cook);return P.filter(p=>ck.some(c=
 function songs(){const V=Object.values(S.vote);return Object.entries(S.song).map(([id,o])=>({id,...o,v:P.filter(p=>V.some(x=>x.s===id&&x.p===p.id)).map(p=>p.id)})).filter(x=>x.t).sort((a,b)=>b.v.length-a.v.length||(a.at||0)-(b.at||0))}
 // Links fixos do grupo (vêm do código, não do banco: ninguém apaga sem querer).
 const FIXL=[
- {id:'fx-maluzers',t:'Maluzers 2027',u:'https://open.spotify.com/playlist/3CDmExmlveXuUmDQQGj4Oa',who:'raffa',fx:1,g:['#6ff0fb','#e872f3','#72f55c']},
+ {id:'fx-maluzers',t:'Noite da Virada',u:'https://open.spotify.com/playlist/3CDmExmlveXuUmDQQGj4Oa',who:'raffa',fx:1,g:['#6ff0fb','#e872f3','#72f55c']},
  {id:'fx-piscina',t:'Piscina 🤽‍♀️',u:'https://open.spotify.com/playlist/6Yof4ghGEdqrvSyxCq3xKb',who:'raffa',fx:1,g:['#d932e2','#f2923d','#2a4ff2']},
  {id:'fx-jam',t:'Jam do grupo',u:'https://spotify.link/GiyaHS2ZR8b',fx:1,g:['#1ed760','#138a3e','#0a3a1c']}];
 function links(){const db=Object.entries(S.music).map(([id,o])=>({id,...o})).filter(x=>typeof x.u==='string'&&x.u.startsWith('https://')&&!FIXL.some(f=>f.u===x.u)).sort((a,b)=>(a.at||0)-(b.at||0));return [...FIXL,...db]}
