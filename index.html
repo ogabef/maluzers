@@ -481,7 +481,8 @@ button.tag{cursor:pointer;background:var(--accs);color:var(--acc)}
 .mt.lt::after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#000a);z-index:-1}
 .mt.lt .kd{background:#0000004d}
 .mt .disc{position:absolute;right:-30%;top:-24%;width:94%;z-index:-1}
-.mt .kd{font-size:13px;font-weight:620;background:#0000002e;border-radius:6px;padding:3px 8px;align-self:flex-start;margin-bottom:auto}
+.mt b{color:var(--fg,inherit)}
+.mt .kd{display:block;color:inherit;margin-left:0;vertical-align:baseline;font-size:13px;font-weight:620;background:#0000002e;border-radius:6px;padding:3px 8px;align-self:flex-start;margin-bottom:auto}
 .mt b{font-size:21px;font-weight:720;line-height:1.1;overflow-wrap:anywhere}
 .mt small{font-size:13px;opacity:.85;margin-top:4px}
 .mt.ghost{background:var(--panel);border:1px dashed var(--line);color:var(--mute);cursor:pointer;font:inherit;text-align:left;width:100%}
@@ -1142,11 +1143,11 @@ function cooks(mid){const ck=Object.values(S.cook);return P.filter(p=>ck.some(c=
 function songs(){const V=Object.values(S.vote);return Object.entries(S.song).map(([id,o])=>({id,...o,v:P.filter(p=>V.some(x=>x.s===id&&x.p===p.id)).map(p=>p.id)})).filter(x=>x.t).sort((a,b)=>b.v.length-a.v.length||(a.at||0)-(b.at||0))}
 // Links fixos do grupo (vêm do código, não do banco: ninguém apaga sem querer).
 const FIXL=[
- {id:'fx-maluzers',t:'Noite da Virada',u:'https://open.spotify.com/playlist/3CDmExmlveXuUmDQQGj4Oa',who:'raffa',fx:1,g:['#6ff0fb','#e872f3','#72f55c']},
+ {id:'fx-maluzers',t:'Noite da Virada',u:'https://open.spotify.com/playlist/3CDmExmlveXuUmDQQGj4Oa',who:'raffa',fx:1,a:'#9f20f4',b:'#e8802a',fg:'#fefb63',bg:'radial-gradient(circle at 50% 50%,#ec8428 0%,#cf7068 22%,#b85cae 42%,#ab4fd0 65%,#9f20f4 100%)'},
  {id:'fx-piscina',t:'Piscina 🤽‍♀️',u:'https://open.spotify.com/playlist/6Yof4ghGEdqrvSyxCq3xKb',who:'raffa',fx:1,g:['#d932e2','#f2923d','#2a4ff2']},
  {id:'fx-jam',t:'Jam do grupo',u:'https://spotify.link/GiyaHS2ZR8b',fx:1,g:['#1ed760','#138a3e','#0a3a1c']}];
 function links(){const db=Object.entries(S.music).map(([id,o])=>({id,...o})).filter(x=>typeof x.u==='string'&&x.u.startsWith('https://')&&!FIXL.some(f=>f.u===x.u)).sort((a,b)=>(a.at||0)-(b.at||0));return [...FIXL,...db]}
-function mstyle(x){if(x.g)return `--a:${x.g[0]};--b:${x.g[2]};background:linear-gradient(180deg,${x.g.join(',')})`;const c=MCOL[hash(x.t+x.u)%MCOL.length];return `--a:${c[0]};--b:${c[1]}`}
+function mstyle(x){if(x.bg)return `--a:${x.a};--b:${x.b};background:${x.bg}${x.fg?';--fg:'+x.fg:''}`;if(x.g)return `--a:${x.g[0]};--b:${x.g[2]};background:linear-gradient(180deg,${x.g.join(',')})`;const c=MCOL[hash(x.t+x.u)%MCOL.length];return `--a:${c[0]};--b:${c[1]}`}
 function kind(u){if(/spotify\.link|open\.spotify\.com\/(socialsession|jam)/i.test(u))return 'Jam do Spotify';if(/open\.spotify\.com\/(intl-[a-z]+\/)?playlist/i.test(u))return 'Playlist do Spotify';if(/spotify/i.test(u))return 'Spotify';if(/youtu/i.test(u))return 'YouTube';if(/deezer/i.test(u))return 'Deezer';if(/music\.apple/i.test(u))return 'Apple Music';return 'Link'}
 
 function count(){const n=new Date(),ci=new Date(2026,11,30,14),ny=new Date(2027,0,1),co=new Date(2027,0,3,11);let t;
@@ -1374,7 +1375,7 @@ const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))>>>0;ret
 const DISC='<svg class="disc" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#00000030"/><circle cx="100" cy="100" r="80" fill="none" stroke="#ffffff20" stroke-width="1.2"/><circle cx="100" cy="100" r="64" fill="none" stroke="#ffffff1a" stroke-width="1.2"/><circle cx="100" cy="100" r="48" fill="none" stroke="#ffffff20" stroke-width="1.2"/><circle cx="100" cy="100" r="26" fill="#ffffffd0"/><circle cx="100" cy="100" r="4" fill="#00000066"/></svg>';
 function rMusic(){const L=links();
  const ghosts=['Playlist oficial da viagem','Jam da piscina','Esquenta da virada'].filter(g=>!L.some(x=>slug(x.t)===slug(g))).slice(0,Math.max(0,3-L.length));
- $('#mgrid').innerHTML=L.map(x=>{return `<div class="mwrap"><a class="mt${x.g?' lt':''}" href="${esc(x.u)}" target="_blank" rel="noopener" style="${mstyle(x)}">${DISC}<span class="kd">${esc(kind(x.u))}</span><b>${esc(x.t||'Sem nome')}</b><small>${PM[x.who]?'por '+esc(PM[x.who].n):''}</small></a>${x.who===me&&!x.fx?`<button class="x" data-act="mdel" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</div>`}).join('')+ghosts.map(g=>`<button class="mt ghost" data-act="mghost" data-t="${esc(g)}"><span class="kd">vaga aberta</span><b>${esc(g)}</b><small>Toque pra colar o link</small></button>`).join('');
+ $('#mgrid').innerHTML=L.map(x=>{return `<div class="mwrap"><a class="mt${x.g||x.bg?' lt':''}" href="${esc(x.u)}" target="_blank" rel="noopener" style="${mstyle(x)}">${DISC}<span class="kd">${esc(kind(x.u))}</span><b>${esc(x.t||'Sem nome')}</b><small>${PM[x.who]?'por '+esc(PM[x.who].n):''}</small></a>${x.who===me&&!x.fx?`<button class="x" data-act="mdel" data-id="${esc(x.id)}" aria-label="Remover ${esc(x.t)}">×</button>`:''}</div>`}).join('')+ghosts.map(g=>`<button class="mt ghost" data-act="mghost" data-t="${esc(g)}"><span class="kd">vaga aberta</span><b>${esc(g)}</b><small>Toque pra colar o link</small></button>`).join('');
  const L2=songs();
  rFab(L,L2);
  $('#songs').innerHTML=L2.length?L2.map((x,i)=>{const mine=me&&x.v.includes(me);const lead=i===0&&x.v.length>0;
