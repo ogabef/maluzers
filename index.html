@@ -176,6 +176,11 @@ body.locked .main>.view,body.locked #nav,body.locked #tabbar,body.locked #fab,bo
 .av{--c:#888;display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--c);color:#fff;font-weight:700;font-size:13px;flex:none;line-height:1}
 .av.lg{width:46px;height:46px;font-size:19px;border-radius:12px}
 .av.sm{width:22px;height:22px;font-size:11px;border-radius:6px}
+.av.ph{position:relative;background-size:cover;background-position:center;background-repeat:no-repeat}
+.av.ph::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--c);pointer-events:none}
+.av.ph.sm::after{box-shadow:inset 0 0 0 1.5px var(--c)}
+.av.ph.lg::after{box-shadow:inset 0 0 0 2.5px var(--c)}
+.avbar{display:flex;gap:8px;flex-wrap:wrap}
 .avs{display:flex}.avs .av{margin-left:-5px;box-shadow:0 0 0 2px var(--panel)}.avs .av:first-child{margin-left:0}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:620;padding:3px 8px;border-radius:6px;background:var(--soft);color:var(--mute);white-space:nowrap}
 .pill.a{background:var(--accs);color:var(--acc)}
@@ -721,6 +726,7 @@ button.tag .avs .av{box-shadow:0 0 0 2px var(--accs)}
   <div class="lbc"><button class="btn sm" data-act="lbprev">Anterior</button><span id="lbn"></span><button class="btn sm" data-act="lbnext">Próxima</button></div>
 </div>
 <div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+<input type="file" id="avfile" accept="image/*" hidden>
 
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
@@ -741,7 +747,9 @@ const P=[
  {id:'malu',n:'Malu',f:'Maria Luiza Carvalho Dorneles',c:'#7650bd'},
  {id:'carlos',n:'Carlos',f:'Carlos Roberto Schimitt da Silva',c:'#8a5230'}];
 const PM=Object.fromEntries(P.map(p=>[p.id,p]));
-const av=(id,cls='')=>{const p=PM[id];return p?`<span class="av ${cls}" style="--c:${p.c}" title="${esc(p.n)}">${p.n[0]}</span>`:''};
+function photo(id){const o=S.info&&S.info['av-'+id];const u=o&&o.img;return typeof u==='string'&&u.length<15000&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/]+=*$/.test(u)?u:''}
+const av=(id,cls='',nofoto)=>{const p=PM[id];if(!p)return '';const u=nofoto?'':photo(id);
+ return u?`<span class="av ph ${cls}" style="--c:${p.c};background-image:url(${u})" role="img" aria-label="${esc(p.n)}" title="${esc(p.n)}"></span>`:`<span class="av ${cls}" style="--c:${p.c}" title="${esc(p.n)}">${p.n[0]}</span>`};
 const fm=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const fm0=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
@@ -1033,6 +1041,17 @@ function clampSug(){const el=$('#bsug'),bt=$('#bmore');if(!el||!bt||!el.offsetPa
  if(sugOpen){free();bt.textContent='Menos opções'}else{el.classList.add('clip');el.style.maxHeight=(cut-6)+'px';kids.forEach((k,i)=>k.inert=tops[i]>=cut);bt.textContent=`Mais opções (${n})`}}
 if(window.ResizeObserver)new ResizeObserver(()=>clampSug()).observe(document.getElementById('bsug'));
 SMQ.addEventListener('change',()=>clampSug());
+async function shrinkPhoto(file){const url=URL.createObjectURL(file);try{
+ const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+ const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h);if(!m)throw new Error('img');
+ const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.imageSmoothingQuality='high';
+ x.drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,128,128);
+ let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>12000&&q>.35){q-=.1;d=c.toDataURL('image/jpeg',q)}
+ if(d.length>14500)throw new Error('big');return d}finally{URL.revokeObjectURL(url)}}
+document.getElementById('avfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f||!me)return;
+ if(!/^image\//.test(f.type||'image/')){toast('Escolha uma imagem.');return}
+ try{const img=await shrinkPhoto(f);const k='av-'+me,prev=S.info[k];if(await put('info',k,{img,at:Date.now(),by:me}))toast('Foto salva.',prev?()=>put('info',k,prev):()=>del('info',k))}
+ catch(err){toast('Não deu pra usar essa imagem. Tenta outra.')}});
 function rGroc(){const all=gitems();const own=all.filter(x=>x.who).length,okn=all.filter(x=>x.ok).length,mine=all.filter(x=>me&&x.ws.includes(me)).length;
  $('#k-gall').textContent=all.length;$('#k-gown').innerHTML=`${own}<small>${all.length-own} sem dono</small>`;$('#k-gok').innerHTML=`${okn}<small>${Math.round(okn/(all.length||1)*100)}%</small>`;$('#k-gme').textContent=me?mine:'–';
  const f=all.filter(x=>gf==='all'||(gf==='free'&&!x.who)||(gf==='mine'&&!!me&&x.ws.includes(me))||(gf==='todo'&&!x.ok));
@@ -1082,7 +1101,7 @@ function pinStart(id,change){if(!PM[id])return;Object.assign(PK,{pid:id,buf:'',f
  if(!pinLoaded)PK.step='wait';else if(change)PK.step='create';else if(hasPin(id))PK.step='enter';else if(ro){done(id,null);return}else PK.step='create';
  $('#pk').hidden=false;pkRender()}
 function pkRender(){const b=$('#pkb');
- if(PK.step==='list'){b.innerHTML=`<h1 id="pkh" style="font-size:clamp(28px,3.4vw,36px)">Quem tá usando?</h1><p>Escolha seu nome. No primeiro acesso você cria um PIN de 4 números; depois ele é pedido quando você entrar em outro aparelho.</p><div class="pkg">${P.map(p=>`<button data-act="pinpick" data-p="${p.id}" aria-current="${p.id===me}">${av(p.id,'lg')}<b>${esc(p.n)}</b><small>${esc(p.f)}</small>${pinLoaded?`<span class="lk">${hasPin(p.id)?'<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>com PIN':'primeiro acesso'}</span>`:''}</button>`).join('')}</div><button class="ghostb" data-act="me" data-p="">Só dando uma olhada</button>`;return}
+ if(PK.step==='list'){b.innerHTML=`<h1 id="pkh" style="font-size:clamp(28px,3.4vw,36px)">Quem tá usando?</h1><p>Escolha seu nome. No primeiro acesso você cria um PIN de 4 números; depois ele é pedido quando você entrar em outro aparelho.</p><div class="pkg">${P.map(p=>`<button data-act="pinpick" data-p="${p.id}" aria-current="${p.id===me}">${av(p.id,'lg',1)}<b>${esc(p.n)}</b><small>${esc(p.f)}</small>${pinLoaded?`<span class="lk">${hasPin(p.id)?'<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>com PIN':'primeiro acesso'}</span>`:''}</button>`).join('')}</div><button class="ghostb" data-act="me" data-p="">Só dando uma olhada</button>`;return}
  const p=PM[PK.pid];const T={wait:['Conectando…','Buscando os PINs do grupo.'],enter:['Digite seu PIN',''],create:[PK.change?'Novo PIN':'Crie seu PIN',`4 números. Você vai usar pra entrar como ${p.n} em outros aparelhos.`],confirm:['Repita o PIN','Só pra ter certeza.']}[PK.step];
  const dis=PK.step==='wait'||PK.busy;
  b.innerHTML=`<div class="pkhd"><button class="x" data-act="pkback" aria-label="Voltar">←</button></div><div class="pin">${av(PK.pid,'lg')}<h1 id="pkh" style="font-size:clamp(24px,3vw,30px)">${esc(T[0])}</h1>${T[1]?`<p>${esc(T[1])}</p>`:''}<div class="pdots${PK.err?' err':''}" aria-label="${PK.buf.length} de 4 números">${[0,1,2,3].map(i=>`<i class="${i<PK.buf.length?'f':''}"></i>`).join('')}</div><p class="pmsg${PK.err?' err':''}" role="status">${esc(PK.msg)}</p><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="pd" data-d="${n}"${dis?' disabled':''}>${n}</button>`).join('')}${PK.step==='enter'?'<button class="t" data-act="pinforgot">Esqueci</button>':'<span></span>'}<button data-act="pd" data-d="0"${dis?' disabled':''}>0</button><button class="t" data-act="pdel" aria-label="Apagar">⌫</button></div></div>`;
@@ -1131,7 +1150,7 @@ function pDetail(id){const d=pdata(id),p=PM[id],self=id===me,G=me==='gabe',today
  else{const n=d.next;
   pay=`<span class="big">${fm(d.conf)}<small>de R$ 1.186 confirmado</small></span><div class="pcells">${d.pay.map(x=>`<div>${MON[x.i]}<button class="cell s${x.s}${x.late?' late':''}" data-act="pay" data-p="${id}" data-i="${x.i}" aria-label="${MON[x.i]}: ${x.late?'atrasada':['em aberto','enviada','confirmada'][x.s]}">${x.s===2?CHK:x.late?'atraso':x.s===1?'enviado':'—'}</button></div>`).join('')}</div><p class="sub">${n<0?'Todas as parcelas enviadas.':`Próxima: ${MON[n]}, ${fm(INST[n])}, vence ${WD[DUE[n].getDay()]} ${dm(DUE[n])}${today>DUE[n]?' (atrasada)':''}.`}</p>${self&&n>=0?`<div class="row"><button class="btn sm" data-act="pix">Copiar Pix</button><button class="btn sm pri" data-act="pay" data-p="${id}" data-i="${n}">Já enviei ${MON[n]}</button></div>`:''}`}
  const pin=hasPin(id);
- const idc=`<article class="p c4 stretch pid">${av(id,'lg')}<div><h2>${esc(p.n)}</h2><p class="sub">${esc(p.f)}</p></div><div class="row">${pin?'<span class="pill g">PIN ativo</span>':'<span class="pill">sem PIN</span>'}${id==='gabe'?'<span class="pill a">titular do cartão</span>':''}${self?'<span class="pill a">você</span>':''}</div>${G&&!self&&pin?`<button class="btn sm" data-act="pinreset" data-p="${id}">Resetar PIN</button><p class="sub" style="font-size:13px">Use se ${esc(p.n)} esquecer o PIN: no próximo acesso a pessoa cria outro.</p>`:''}</article>`;
+ const idc=`<article class="p c4 stretch pid">${av(id,'lg')}<div><h2>${esc(p.n)}</h2><p class="sub">${esc(p.f)}</p></div><div class="row">${pin?'<span class="pill g">PIN ativo</span>':'<span class="pill">sem PIN</span>'}${id==='gabe'?'<span class="pill a">titular do cartão</span>':''}${self?'<span class="pill a">você</span>':''}</div>${self?`<div class="avbar"><button class="btn sm" data-act="avpick">${photo(id)?'Trocar foto':'Pôr minha foto'}</button>${photo(id)?`<button class="btn sm" data-act="avdel" data-p="${id}">Tirar foto</button>`:''}</div>`:G&&photo(id)?`<div class="avbar"><button class="btn sm" data-act="avdel" data-p="${id}">Tirar foto</button></div>`:''}${G&&!self&&pin?`<button class="btn sm" data-act="pinreset" data-p="${id}">Resetar PIN</button><p class="sub" style="font-size:13px">Use se ${esc(p.n)} esquecer o PIN: no próximo acesso a pessoa cria outro.</p>`:''}</article>`;
  const who=self?'você':p.n;
  const ex=`<span class="big">${sgn(d.bal)}<small>${d.bal>0?'recebe':d.bal<0?'deve':'zerado'}</small></span>${d.st.length?`<ul class="list">${d.st.map(x=>`<li>${av(x.f===id?x.t:x.f,'sm')}<span class="grow">${x.f===id?`${self?'Você paga':esc(p.n)+' paga'} pra ${esc(PM[x.t].n)}`:`${esc(PM[x.f].n)} paga pra ${esc(who)}`}</span><b class="num">${fm(x.v)}</b></li>`).join('')}</ul>`:''}<p class="sub">${d.spent.length?`Pagou ${plural(d.spent.length,'gasto','gastos')} do grupo, ${fm(d.spent.reduce((a,x)=>a+x.v,0))} no total.`:'Nenhum gasto lançado no nome.'}</p>`;
  const br=d.bring.length?`<ul class="list">${d.bring.map(x=>`<li><span class="grow">${esc(x.t)}</span></li>`).join('')}</ul>`:`<p class="empty">Nada anotado ainda.</p>`;
@@ -1169,6 +1188,8 @@ const H={
  pkback:()=>{if(PK.change){$('#pk').hidden=true;return}pick()},
  pinforgot:b=>{const id=PK.pid;if(owner||(me==='gabe'&&valid('gabe'))){arm(b,'Resetar?',()=>del('pin',id).then(r=>{if(r){PK.step='create';PK.buf='';PK.msg='PIN resetado. Crie um novo.';pkRender()}}))}else{PK.msg=id==='gabe'?'Só o dono do painel reseta esse PIN.':'Peça pro Gabe resetar seu PIN na página Pessoas.';pkRender()}},
  mepage:()=>{if(!me){pick();return}location.hash='#pessoas'},
+ avpick:()=>{if(!ok())return;const i=$('#avfile');i.value='';i.click()},
+ avdel:b=>{if(!ok())return;const id=b.dataset.p;if(id!==me&&me!=='gabe')return;const k='av-'+id,prev=S.info[k];if(!prev)return;del('info',k).then(r=>{if(r)toast(id===me?'Foto removida.':`Foto de ${PM[id].n} removida.`,()=>put('info',k,prev))})},
  pinchange:()=>{if(!me){pick();return}if(ro){toast('Seu acesso é só de leitura.');return}pinStart(me,true)},
  logout:()=>{const n=me&&PM[me].n;delete okm[me];saveOk();setMe(null);if(n)toast(`${n} saiu deste aparelho.`)},
  ppsel:b=>{ppSel=b.dataset.p;rPeople();const t=$('#pp .pid');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},
