@@ -427,6 +427,9 @@ button.tag{cursor:pointer;background:var(--accs);color:var(--acc)}
 .pkg button .lk{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--mute)}
 .pin{display:grid;justify-items:center;gap:16px;padding:10px 0 4px}
 .pin h1{text-align:center}
+.pkph p{color:var(--mute);text-align:center;max-width:380px;margin:0}
+.pkph .av.lg{width:72px;height:72px;font-size:30px;border-radius:18px}
+.pkacts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .pin>p{color:var(--mute);text-align:center;max-width:360px}
 .pdots{display:flex;gap:16px;padding:6px 0}
 .pdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);transition:background .12s}
@@ -1050,7 +1053,7 @@ async function shrinkPhoto(file){const url=URL.createObjectURL(file);try{
  if(d.length>14500)throw new Error('big');return d}finally{URL.revokeObjectURL(url)}}
 document.getElementById('avfile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f||!me)return;
  if(!/^image\//.test(f.type||'image/')){toast('Escolha uma imagem.');return}
- try{const img=await shrinkPhoto(f);const k='av-'+me,prev=S.info[k];if(await put('info',k,{img,at:Date.now(),by:me}))toast('Foto salva.',prev?()=>put('info',k,prev):()=>del('info',k))}
+ try{const img=await shrinkPhoto(f);const k='av-'+me,prev=S.info[k];if(await put('info',k,{img,at:Date.now(),by:me})){if(!$('#pk').hidden&&PK.step==='photo'){$('#pk').hidden=true;PK.step='list'}}if(S.info[k]&&S.info[k].img===img)toast('Foto salva.',prev?()=>put('info',k,prev):()=>del('info',k))}
  catch(err){toast('Não deu pra usar essa imagem. Tenta outra.')}});
 function rGroc(){const all=gitems();const own=all.filter(x=>x.who).length,okn=all.filter(x=>x.ok).length,mine=all.filter(x=>me&&x.ws.includes(me)).length;
  $('#k-gall').textContent=all.length;$('#k-gown').innerHTML=`${own}<small>${all.length-own} sem dono</small>`;$('#k-gok').innerHTML=`${okn}<small>${Math.round(okn/(all.length||1)*100)}%</small>`;$('#k-gme').textContent=me?mine:'–';
@@ -1101,6 +1104,7 @@ function pinStart(id,change){if(!PM[id])return;Object.assign(PK,{pid:id,buf:'',f
  if(!pinLoaded)PK.step='wait';else if(change)PK.step='create';else if(hasPin(id))PK.step='enter';else if(ro){done(id,null);return}else PK.step='create';
  $('#pk').hidden=false;pkRender()}
 function pkRender(){const b=$('#pkb');
+ if(PK.step==='photo'){const n=PM[PK.pid].n;b.innerHTML=`<div class="pin pkph">${av(PK.pid,'lg')}<h1 id="pkh">PIN criado. Quer pôr uma foto, ${esc(n)}?</h1><p>Ela aparece no lugar da letra em todo o painel, pra galera saber quem marcou o quê.</p><div class="pkacts"><button class="btn pri" data-act="avpick">Escolher foto</button><button class="btn" data-act="pklater">Adicionar depois</button></div></div>`;return}
  if(PK.step==='list'){b.innerHTML=`<h1 id="pkh" style="font-size:clamp(28px,3.4vw,36px)">Quem tá usando?</h1><p>Escolha seu nome. No primeiro acesso você cria um PIN de 4 números; depois ele é pedido quando você entrar em outro aparelho.</p><div class="pkg">${P.map(p=>`<button data-act="pinpick" data-p="${p.id}" aria-current="${p.id===me}">${av(p.id,'lg',1)}<b>${esc(p.n)}</b><small>${esc(p.f)}</small>${pinLoaded?`<span class="lk">${hasPin(p.id)?'<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>com PIN':'primeiro acesso'}</span>`:''}</button>`).join('')}</div><button class="ghostb" data-act="me" data-p="">Só dando uma olhada</button>`;return}
  const p=PM[PK.pid];const T={wait:['Conectando…','Buscando os PINs do grupo.'],enter:['Digite seu PIN',''],create:[PK.change?'Novo PIN':'Crie seu PIN',`4 números. Você vai usar pra entrar como ${p.n} em outros aparelhos.`],confirm:['Repita o PIN','Só pra ter certeza.']}[PK.step];
  const dis=PK.step==='wait'||PK.busy;
@@ -1120,7 +1124,9 @@ async function pkSubmit(){const id=PK.pid;
   PK.busy=true;PK.msg='Salvando…';pkRender();const salt=u8hex(crypto.getRandomValues(new Uint8Array(16)));const h=await pinHash(PK.buf,salt,id);
   const r=await put('pin',id,{h,s:salt,at:Date.now()});PK.busy=false;if(r){okm[id]=h;saveOk();done(id,h,true)}else{PK.buf='';PK.msg='Não deu pra salvar o PIN.';pkRender()}}
  }catch(e){PK.busy=false;PK.buf='';PK.msg='Este navegador não conseguiu conferir o PIN.';pkRender()}}
-function done(id,h,created){if(h){okm[id]=h;saveOk()}me=id;try{localStorage.setItem('maluzers.me',me)}catch(e){}$('#pk').hidden=true;render();toast(created?(PK.change?'PIN trocado.':`PIN criado. Oi, ${PM[id].n}!`):`Oi, ${PM[id].n}! O que você marcar sai no seu nome.`)}
+function done(id,h,created){if(h){okm[id]=h;saveOk()}me=id;try{localStorage.setItem('maluzers.me',me)}catch(e){}
+ if(created&&!PK.change&&!photo(id)){PK.step='photo';PK.pid=id;pkRender();render();const f=$('#pkb [data-act=avpick]');if(f)f.focus();return}
+ $('#pk').hidden=true;render();toast(created?(PK.change?'PIN trocado.':`PIN criado. Oi, ${PM[id].n}!`):`Oi, ${PM[id].n}! O que você marcar sai no seu nome.`)}
 function setMe(id){me=null;try{localStorage.removeItem('maluzers.me')}catch(e){}$('#pk').hidden=true;render()}
 function arm(b,label,fn){if(b.dataset.armed==='1'){b.dataset.armed='';fn();return}b.dataset.armed='1';const o=b.textContent;b.textContent=label;setTimeout(()=>{if(b.isConnected&&b.dataset.armed==='1'){b.dataset.armed='';b.textContent=o}},3500)}
 
@@ -1188,6 +1194,7 @@ const H={
  pkback:()=>{if(PK.change){$('#pk').hidden=true;return}pick()},
  pinforgot:b=>{const id=PK.pid;if(owner||(me==='gabe'&&valid('gabe'))){arm(b,'Resetar?',()=>del('pin',id).then(r=>{if(r){PK.step='create';PK.buf='';PK.msg='PIN resetado. Crie um novo.';pkRender()}}))}else{PK.msg=id==='gabe'?'Só o dono do painel reseta esse PIN.':'Peça pro Gabe resetar seu PIN na página Pessoas.';pkRender()}},
  mepage:()=>{if(!me){pick();return}location.hash='#pessoas'},
+ pklater:()=>{$('#pk').hidden=true;PK.step='list';toast('Sem problema. Dá pra pôr sua foto quando quiser em “Minha visão”.',()=>{location.hash='#pessoas'},'Abrir')},
  avpick:()=>{if(!ok())return;const i=$('#avfile');i.value='';i.click()},
  avdel:b=>{if(!ok())return;const id=b.dataset.p;if(id!==me&&me!=='gabe')return;const k='av-'+id,prev=S.info[k];if(!prev)return;del('info',k).then(r=>{if(r)toast(id===me?'Foto removida.':`Foto de ${PM[id].n} removida.`,()=>put('info',k,prev))})},
  pinchange:()=>{if(!me){pick();return}if(ro){toast('Seu acesso é só de leitura.');return}pinStart(me,true)},
@@ -1231,7 +1238,7 @@ document.addEventListener('pointerdown',e=>{if(mOpen&&!e.target.closest('.mdw'))
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=H[b.dataset.act];if(f){e.preventDefault();f(b,e)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!pixAt||Date.now()-pixAt>30*60e3||!me||me==='gabe')return;const i=nextDue(me);if(i<0)return;
  setTimeout(()=>toast(`Fez o Pix da parcela de ${MON[i]} (${fm(INST[i])})?`,()=>H.pay({dataset:{p:me,i:String(i)}}),'Já fiz'),400)});
-document.addEventListener('keydown',e=>{if(!$('#lb').hidden){if(e.key==='Escape')H.lbclose();else if(e.key==='ArrowRight')lbGo(lbi+1);else if(e.key==='ArrowLeft')lbGo(lbi-1)}else if(!$('#pk').hidden&&PK.step!=='list'&&/^[0-9]$/.test(e.key)){pkDigit(e.key)}else if(!$('#pk').hidden&&PK.step!=='list'&&e.key==='Backspace'){H.pdel()}else if(e.key==='Escape'&&mOpen){const id=mOpen;mOpen=null;rMeals();const b=$(`.mdd[data-m="${id}"]`);if(b)b.focus()}else if(e.key==='Escape'){if(!$('#pk').hidden){if(PK.step!=='list'&&!PK.change)pick();else $('#pk').hidden=true}else if(!$('#fabm').hidden){fabOpen(false);$('#fab').focus()}else if($('.side').classList.contains('open')){navOpen(false);$('#burger').focus()}}});
+document.addEventListener('keydown',e=>{if(!$('#lb').hidden){if(e.key==='Escape')H.lbclose();else if(e.key==='ArrowRight')lbGo(lbi+1);else if(e.key==='ArrowLeft')lbGo(lbi-1)}else if(!$('#pk').hidden&&PK.step==='photo'){if(e.key==='Escape')H.pklater()}else if(!$('#pk').hidden&&PK.step!=='list'&&/^[0-9]$/.test(e.key)){pkDigit(e.key)}else if(!$('#pk').hidden&&PK.step!=='list'&&e.key==='Backspace'){H.pdel()}else if(e.key==='Escape'&&mOpen){const id=mOpen;mOpen=null;rMeals();const b=$(`.mdd[data-m="${id}"]`);if(b)b.focus()}else if(e.key==='Escape'){if(!$('#pk').hidden){if(PK.step!=='list'&&!PK.change)pick();else $('#pk').hidden=true}else if(!$('#fabm').hidden){fabOpen(false);$('#fab').focus()}else if($('.side').classList.contains('open')){navOpen(false);$('#burger').focus()}}});
 $('#pk').addEventListener('click',e=>{if(e.target===$('#pk')&&(PK.step==='list'||PK.change))$('#pk').hidden=true});
 $('#bform').addEventListener('submit',e=>{e.preventDefault();const t=$('#bt').value.trim();if(!t)return;const h=bitems().find(x=>slug(x.t)===slug(t));if(h&&h.who!==me)toast(`Atenção: ${PM[h.who].n} também leva isso.`);addBring(t);$('#bt').value=''});
 $('#gform').addEventListener('submit',e=>{e.preventDefault();const t=$('#gt').value.trim();if(!t||!ok())return;{const ex=gitems().find(x=>slug(x.t)===slug(t));if(ex){toast(`${ex.t} já tá na lista, em ${ex.c}.`);return}}const id='c-'+rid();put('groc',id,{t,q:$('#gq').value.trim(),c:$('#gc').value,cu:1,by:me,at:Date.now()}).then(r=>{if(r){toast(`${t} entrou na lista.`);$('#gt').value='';$('#gq').value=''}})});
